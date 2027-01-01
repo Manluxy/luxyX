@@ -1883,28 +1883,6 @@ __modules["Overlays/KeySystem"] = function()
 			Parent = modal,
 		})
 
-		-- Subtle top accent shimmer line (sits seamlessly at top of modal)
-		local topAccentBar = Utility.Create("Frame", {
-			Name = "TopAccentBar",
-			Size = UDim2.new(1, 0, 0, 2),
-			LayoutOrder = 0,
-			ZIndex = 150,
-			ThemeBind = {
-				BackgroundColor3 = "Accent",
-			},
-			Parent = modal,
-		})
-		Utility.Create("UIGradient", {
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.94),
-				NumberSequenceKeypoint.new(0.25, 0.2),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(0.75, 0.2),
-				NumberSequenceKeypoint.new(1, 0.94),
-			}),
-			Parent = topAccentBar,
-		})
-
 		-- ========================================================================
 		-- TOP DRAGGABLE CHROME HEADER BAR (44px, unified with luxyX Window TopBar)
 		-- ========================================================================
