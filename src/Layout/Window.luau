@@ -207,6 +207,51 @@ function Window.new(options: WindowOptions, library: any)
 	Utility.Corner(borderOverlay, 14)
 	Utility.Stroke(borderOverlay, "WindowBorder", 1)
 
+	-- Subtle festive snowfall overlay (active only when the "Christmas" theme is selected)
+	local snowLayer = Utility.Create("Frame", {
+		Name = "ChristmasSnowLayer",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Visible = Theme.CurrentName == "Christmas",
+		ZIndex = 45,
+		Parent = mainFrame,
+	})
+
+	type SnowFlake = {
+		frame: Frame,
+		x: number,
+		y: number,
+		speedY: number,
+		drift: number,
+		phase: number,
+	}
+	local snowFlakes: { SnowFlake } = {}
+	for i = 1, 24 do
+		local sizePx = if i % 3 == 0 then 4 elseif i % 2 == 0 then 3 else 2
+		local flake = Utility.Create("Frame", {
+			Name = "Flake_" .. tostring(i),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(sizePx, sizePx),
+			BackgroundColor3 = Color3.fromRGB(240, 248, 255),
+			BackgroundTransparency = 0.45 + (i % 4) * 0.1,
+			ZIndex = 45,
+			Parent = snowLayer,
+		})
+		Utility.Pill(flake)
+		local initX = ((i * 37) % 100) / 100
+		local initY = ((i * 53) % 100) / 100
+		flake.Position = UDim2.fromScale(initX, initY)
+		table.insert(snowFlakes, {
+			frame = flake,
+			x = initX,
+			y = initY,
+			speedY = 0.045 + (i % 5) * 0.014,
+			drift = 0.012 + (i % 3) * 0.006,
+			phase = i * 0.85,
+		})
+	end
+
 	-- ========================================================================
 	-- LEFT SIDEBAR RAIL (#0E0E0E, rounded left corners + flush straight right edge)
 	-- ========================================================================
@@ -818,11 +863,9 @@ function Window.new(options: WindowOptions, library: any)
 
 	maid:GiveTask(restoreDock.MouseEnter:Connect(function()
 		Utility.Tween(dockStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
-		tooltipManager:Show(restoreDock, "Click to toggle UI · Drag to move")
 	end))
 	maid:GiveTask(restoreDock.MouseLeave:Connect(function()
 		Utility.Tween(dockStroke, { Color = Theme.Current.CardBorder }, Utility.TweenFast)
-		tooltipManager:Hide(restoreDock)
 	end))
 
 	-- Brand Title (e.g. "luxyX")
@@ -904,7 +947,8 @@ function Window.new(options: WindowOptions, library: any)
 		iconName: string,
 		initialValue: string,
 		unitText: string?,
-		order: number
+		order: number,
+		minValueWidth: number
 	): (Icons.IconHandle, TextLabel)
 		local group = Utility.Create("Frame", {
 			Name = name,
@@ -934,11 +978,16 @@ function Window.new(options: WindowOptions, library: any)
 			BackgroundTransparency = 1,
 			Text = initialValue,
 			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Right,
 			FontFace = Theme.Fonts.Bold,
 			LayoutOrder = 2,
 			ZIndex = 122,
 			ThemeBind = { TextColor3 = "TextPrimary" },
 			Parent = group,
+		})
+		Utility.Create("UISizeConstraint", {
+			MinSize = Vector2.new(minValueWidth, 0),
+			Parent = valueLabel,
 		})
 
 		if unitText and unitText ~= "" then
@@ -960,9 +1009,17 @@ function Window.new(options: WindowOptions, library: any)
 		return icon, valueLabel
 	end
 
-	local dockFpsIcon, dockFpsValue = createDockMetric("DockFPS", "activity", "60", "FPS", 4)
-	local dockPingIcon, dockPingValue = createDockMetric("DockPing", "signal", "0", "ms", 5)
-	local dockClockIcon, dockTimeValue = createDockMetric("DockTime", "clock", "00:00", nil, 6)
+	local dockFpsIcon, dockFpsValue = createDockMetric("DockFPS", "activity", "60", "FPS", 4, 20)
+	local dockPingIcon, dockPingValue = createDockMetric("DockPing", "signal", "0", "ms", 5, 20)
+	local dockClockIcon, dockTimeValue = createDockMetric("DockTime", "clock", "00:00", nil, 6, 38)
+
+	local function refreshDockTelemetry(fpsOverride: number?)
+		if fpsOverride ~= nil then
+			dockFpsValue.Text = tostring(fpsOverride)
+		end
+		dockPingValue.Text = tostring(readDockPingMs(Players.LocalPlayer))
+		dockTimeValue.Text = formatDockTime(os.clock() - sessionStartTime)
+	end
 
 	-- Bottom-Right Resize Grip (//)
 	local resizeBtn = Utility.Create("TextButton", {
@@ -986,12 +1043,13 @@ function Window.new(options: WindowOptions, library: any)
 		gripIcon:SetColor(Theme.Current.TextMuted, true)
 	end))
 
-	maid:GiveTask(Theme.Changed:Connect(function(palette)
+	maid:GiveTask(Theme.Changed:Connect(function(palette, themeName)
 		gripIcon:SetColor(palette.TextMuted, false)
 		collapseSidebarIcon:SetColor(palette.TextSecondary, false)
 		dockFpsIcon:SetColor(palette.TextMuted, false)
 		dockPingIcon:SetColor(palette.TextMuted, false)
 		dockClockIcon:SetColor(palette.TextMuted, false)
+		snowLayer.Visible = (themeName == "Christmas")
 		if logoIconHandle then
 			logoIconHandle:SetColor(palette.ButtonText, false)
 		end
@@ -1015,7 +1073,9 @@ function Window.new(options: WindowOptions, library: any)
 		_dockBadgeLabel = dockBadgeLabel,
 		_restoreDock = restoreDock,
 		_dockScale = dockScale,
+		_dockTargetScale = 1,
 		_watermarkEnabled = watermarkEnabled,
+		_refreshDockTelemetry = refreshDockTelemetry,
 		_mainScale = mainScale,
 		_sidebar = sidebar,
 		_sidebarExpandedWidth = sidebarExpandedWidth,
@@ -1072,13 +1132,12 @@ function Window.new(options: WindowOptions, library: any)
 		end,
 	}
 
-	-- Drag or click on RestoreDock (drag > 6px moves dock; tap/click toggles window)
+	-- Drag or click on RestoreDock (drag > 6px moves dock clamped to viewport; tap/click toggles window)
 	do
 		local dockDragging = false
 		local dockMoved = false
-		local dockDragInput: InputObject? = nil
 		local dockDragStart = Vector3.zero
-		local dockStartPos = restoreDock.Position
+		local dockStartAbsPos = Vector2.zero
 
 		maid:GiveTask(restoreDock.InputBegan:Connect(function(input: InputObject)
 			if
@@ -1088,7 +1147,7 @@ function Window.new(options: WindowOptions, library: any)
 				dockDragging = true
 				dockMoved = false
 				dockDragStart = input.Position
-				dockStartPos = restoreDock.Position
+				dockStartAbsPos = restoreDock.AbsolutePosition
 
 				local conn: RBXScriptConnection
 				conn = input.Changed:Connect(function()
@@ -1096,7 +1155,6 @@ function Window.new(options: WindowOptions, library: any)
 						dockDragging = false
 						conn:Disconnect()
 						if not dockMoved and not self._destroyed and self._unlocked then
-							tooltipManager:Hide(restoreDock)
 							if self._minimized then
 								self:SetMinimized(false)
 							else
@@ -1108,28 +1166,27 @@ function Window.new(options: WindowOptions, library: any)
 			end
 		end))
 
-		maid:GiveTask(restoreDock.InputChanged:Connect(function(input: InputObject)
+		maid:GiveTask(UserInputService.InputChanged:Connect(function(input: InputObject)
+			if not dockDragging then
+				return
+			end
 			if
 				input.UserInputType == Enum.UserInputType.MouseMovement
 				or input.UserInputType == Enum.UserInputType.Touch
 			then
-				dockDragInput = input
-			end
-		end))
-
-		maid:GiveTask(UserInputService.InputChanged:Connect(function(input: InputObject)
-			if dockDragging and input == dockDragInput then
 				local delta = input.Position - dockDragStart
 				if delta.Magnitude > 6 then
 					dockMoved = true
 				end
 				if dockMoved then
-					restoreDock.Position = UDim2.new(
-						dockStartPos.X.Scale,
-						math.round(dockStartPos.X.Offset + delta.X),
-						dockStartPos.Y.Scale,
-						math.round(dockStartPos.Y.Offset + delta.Y)
-					)
+					local vp = getViewportSize()
+					local dockAbsSize = restoreDock.AbsoluteSize
+					local halfW = dockAbsSize.X * 0.5
+					local maxX = math.max(halfW + 8, vp.X - halfW - 8)
+					local maxY = math.max(8, vp.Y - dockAbsSize.Y - 8)
+					local targetCenterX = math.clamp(dockStartAbsPos.X + halfW + delta.X, halfW + 8, maxX)
+					local targetTopY = math.clamp(dockStartAbsPos.Y + delta.Y, 8, maxY)
+					restoreDock.Position = UDim2.fromOffset(math.round(targetCenterX), math.round(targetTopY))
 				end
 			end
 		end))
@@ -1137,7 +1194,22 @@ function Window.new(options: WindowOptions, library: any)
 
 	local sampledFrames = 0
 	local sampleElapsed = 0
+	local snowClock = 0
 	maid:GiveTask(RunService.RenderStepped:Connect(function(dt)
+		-- Animate subtle snowflakes only when Christmas theme & main window are visible
+		if snowLayer.Visible and mainFrame.Visible then
+			snowClock += dt
+			for _, f in ipairs(snowFlakes) do
+				f.y += f.speedY * dt
+				if f.y > 1.04 then
+					f.y = -0.04
+					f.x = (f.x + 0.17) % 1
+				end
+				local drawX = f.x + math.sin(snowClock * 1.4 + f.phase) * f.drift
+				f.frame.Position = UDim2.fromScale(drawX, f.y)
+			end
+		end
+
 		if not restoreDock.Visible then
 			return
 		end
@@ -1148,10 +1220,7 @@ function Window.new(options: WindowOptions, library: any)
 		end
 
 		local fps = math.floor(sampledFrames / sampleElapsed + 0.5)
-		local pingMs = readDockPingMs(Players.LocalPlayer)
-		dockFpsValue.Text = tostring(fps)
-		dockPingValue.Text = tostring(pingMs)
-		dockTimeValue.Text = formatDockTime(os.clock() - sessionStartTime)
+		refreshDockTelemetry(fps)
 
 		sampledFrames = 0
 		sampleElapsed = 0
@@ -1211,6 +1280,7 @@ function Window.new(options: WindowOptions, library: any)
 
 		-- Keep Restore Dock scaled cleanly on very narrow screens & safe top offset for mobile topbar
 		local targetDockScale = if vp.X < 460 then math.clamp(vp.X / 480, 0.72, 1) else 1
+		self._dockTargetScale = targetDockScale
 		dockScale.Scale = targetDockScale
 		if self._minimized then
 			restoreDock.Position = UDim2.new(0.5, 0, 0, getDockTopY())
@@ -1312,6 +1382,7 @@ function Window.new(options: WindowOptions, library: any)
 			self._unlocked = false
 			self._visible = false
 			mainFrame.Visible = false
+			restoreDock.Visible = false
 			KeySystem.Show(
 				screenGui,
 				keyOpts,
@@ -1325,6 +1396,10 @@ function Window.new(options: WindowOptions, library: any)
 					self._unlocked = true
 					self._visible = true
 					mainFrame.Visible = true
+					if self._watermarkEnabled then
+						refreshDockTelemetry(nil)
+						restoreDock.Visible = true
+					end
 					playEntrance()
 					self:Notify({
 						Title = titleText,
@@ -1339,6 +1414,9 @@ function Window.new(options: WindowOptions, library: any)
 			)
 		end
 	else
+		if self._watermarkEnabled then
+			refreshDockTelemetry(nil)
+		end
 		playEntrance()
 	end
 
@@ -1534,7 +1612,10 @@ end
 function Window:SetWatermark(enabled: boolean)
 	self._watermarkEnabled = enabled
 	if enabled then
-		self._restoreDock.Visible = true
+		if self._unlocked then
+			self._refreshDockTelemetry(nil)
+			self._restoreDock.Visible = true
+		end
 	elseif not self._minimized then
 		self._restoreDock.Visible = false
 	end
@@ -1560,12 +1641,14 @@ function Window:SetMinimized(minimized: boolean)
 			end
 		end)
 		if not self._watermarkEnabled then
+			self._refreshDockTelemetry(nil)
 			self._restoreDock.Visible = true
 			local targetDockY = self._getDockTopY()
+			local targetScale = self._dockTargetScale or 1
 			self._restoreDock.Position = UDim2.new(0.5, 0, 0, targetDockY - 18)
-			self._dockScale.Scale = 0.92
+			self._dockScale.Scale = targetScale * 0.92
 			Utility.Tween(self._restoreDock, { Position = UDim2.new(0.5, 0, 0, targetDockY) }, Utility.TweenSpring)
-			Utility.Tween(self._dockScale, { Scale = 1 }, Utility.TweenSpring)
+			Utility.Tween(self._dockScale, { Scale = targetScale }, Utility.TweenSpring)
 		end
 	else
 		if not self._watermarkEnabled then
