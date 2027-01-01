@@ -8303,31 +8303,83 @@ __modules["Layout/Window"] = function()
 			Parent = footerLeft,
 		})
 
+		local localPlayer = Players.LocalPlayer
+
+		-- Circular Roblox Avatar with corner online indicator
+		local avatarWrap = Utility.Create("Frame", {
+			Name = "AvatarWrap",
+			Size = UDim2.fromOffset(26, 26),
+			BackgroundTransparency = 1,
+			LayoutOrder = 1,
+			Parent = footerLeft,
+		})
+
+		local avatarFrame = Utility.Create("Frame", {
+			Name = "AvatarFrame",
+			Size = UDim2.fromScale(1, 1),
+			ClipsDescendants = true,
+			ThemeBind = {
+				BackgroundColor3 = "InsetBackground",
+			},
+			Parent = avatarWrap,
+		})
+		Utility.Pill(avatarFrame)
+		Utility.Stroke(avatarFrame, "CardBorder", 1)
+
+		local avatarImage = Utility.Create("ImageLabel", {
+			Name = "AvatarImage",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = if localPlayer and localPlayer.UserId > 0
+				then `rbxthumb://type=AvatarHeadShot&id={localPlayer.UserId}&w=100&h=100`
+				else "",
+			ScaleType = Enum.ScaleType.Crop,
+			Parent = avatarFrame,
+		})
+		Utility.Pill(avatarImage)
+
+		if localPlayer and localPlayer.UserId > 0 then
+			task.spawn(function()
+				local okThumb, content = pcall(function()
+					return Players:GetUserThumbnailAsync(
+						localPlayer.UserId,
+						Enum.ThumbnailType.HeadShot,
+						Enum.ThumbnailSize.Size100x100
+					)
+				end)
+				if okThumb and type(content) == "string" and content ~= "" and avatarImage.Parent then
+					avatarImage.Image = content
+				end
+			end)
+		end
+
 		local statusDot = Utility.Create("Frame", {
 			Name = "StatusDot",
-			Size = UDim2.fromOffset(7, 7),
-			LayoutOrder = 1,
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, 1, 1, 1),
+			Size = UDim2.fromOffset(8, 8),
+			ZIndex = 4,
 			ThemeBind = {
 				BackgroundColor3 = "Success",
 			},
-			Parent = footerLeft,
+			Parent = avatarWrap,
 		})
 		Utility.Pill(statusDot)
+		Utility.Stroke(statusDot, "SidebarBackground", 1.8)
 
-		local localPlayer = Players.LocalPlayer
 		local defaultFooter = opts.FooterText or (if localPlayer then localPlayer.DisplayName else "Online")
 		local footerLabel = Utility.Create("TextLabel", {
 			Name = "FooterText",
-			Size = UDim2.new(1, -16, 1, 0),
+			Size = UDim2.new(1, -34, 1, 0),
 			BackgroundTransparency = 1,
 			Text = defaultFooter,
-			TextSize = 11,
+			TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
-			FontFace = Theme.Fonts.Medium,
+			FontFace = Theme.Fonts.SemiBold,
 			LayoutOrder = 2,
 			ThemeBind = {
-				TextColor3 = "TextSecondary",
+				TextColor3 = "TextPrimary",
 			},
 			Parent = footerLeft,
 		})
