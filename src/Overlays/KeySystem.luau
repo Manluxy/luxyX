@@ -251,22 +251,23 @@ function KeySystem.Show(
 	local thumbOpts = opts.Thumbnail
 	local hasThumbnail = type(thumbOpts) == "table" and thumbOpts.Image ~= nil and tostring(thumbOpts.Image) ~= ""
 	local thumbWidth = if hasThumbnail and thumbOpts and thumbOpts.Width
-		then math.clamp(thumbOpts.Width, 140, 280)
-		else 200
-	local formWidth = 400
-	local modalWidth = if hasThumbnail then (thumbWidth + formWidth) else 420
+		then math.clamp(thumbOpts.Width, 160, 260)
+		else 210
+	local formWidth = 376
+	local modalWidth = if hasThumbnail then (thumbWidth + formWidth) else 396
 
-	-- Dimmed backdrop overlay
+	-- Soft dark backdrop overlay
 	local overlay = Utility.Create("Frame", {
 		Name = "KeySystemOverlay",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-		BackgroundTransparency = 0.45,
+		BackgroundTransparency = 1,
 		ZIndex = 140,
 		Parent = screenGui,
 	})
+	Utility.Tween(overlay, { BackgroundTransparency = 0.42 }, Utility.TweenSmooth)
 
-	-- Elevated #171717 Key Modal Card
+	-- Sleek Carbon/Theme Key Modal Card
 	local modal = Utility.Create("Frame", {
 		Name = "KeySystemModal",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -276,25 +277,49 @@ function KeySystem.Show(
 		ClipsDescendants = true,
 		ZIndex = 141,
 		ThemeBind = {
-			BackgroundColor3 = "Surface",
+			BackgroundColor3 = "WindowBackground",
 		},
 		Parent = overlay,
 	})
-	Utility.Corner(modal, 14)
+	Utility.Corner(modal, 18)
 	Utility.Stroke(modal, "WindowBorder", 1)
+
+	-- Subtle top accent shimmer hairline
+	local topAccentBar = Utility.Create("Frame", {
+		Name = "TopAccentBar",
+		Size = UDim2.new(1, 0, 0, 2),
+		Position = UDim2.fromOffset(0, 0),
+		ZIndex = 150,
+		ThemeBind = {
+			BackgroundColor3 = "Accent",
+		},
+		Parent = modal,
+	})
+	Utility.Create("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.92),
+			NumberSequenceKeypoint.new(0.25, 0.2),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(0.75, 0.2),
+			NumberSequenceKeypoint.new(1, 0.92),
+		}),
+		Parent = topAccentBar,
+	})
 
 	-- Responsive scaling for narrow/short mobile screens
 	local modalScale = Utility.Create("UIScale", {
 		Name = "ResponsiveScale",
-		Scale = 1,
+		Scale = 0.92,
 		Parent = modal,
 	})
+	local targetModalScale = 1
 	local function updateModalScale()
 		local cam = workspace.CurrentCamera
 		local vp = if cam and cam.ViewportSize.X > 0 then cam.ViewportSize else Vector2.new(1280, 720)
 		local scaleX = math.min(1, (vp.X - 24) / math.max(1, modalWidth))
-		local scaleY = math.min(1, (vp.Y - 24) / 380)
-		modalScale.Scale = math.clamp(math.min(scaleX, scaleY), 0.55, 1)
+		local scaleY = math.min(1, (vp.Y - 24) / 400)
+		targetModalScale = math.clamp(math.min(scaleX, scaleY), 0.58, 1)
+		modalScale.Scale = targetModalScale
 	end
 	updateModalScale()
 	local cam = workspace.CurrentCamera
@@ -302,19 +327,30 @@ function KeySystem.Show(
 		maid:GiveTask(cam:GetPropertyChangedSignal("ViewportSize"):Connect(updateModalScale))
 	end
 
-	-- Optional Left Thumbnail Panel (matches Thumbnail = { Image, Title, Width })
+	-- Optional Left Visual Banner Panel (clean inset card with top pill & gradient)
 	if hasThumbnail and thumbOpts then
-		local thumbPanel = Utility.Create("Frame", {
+		local thumbWrap = Utility.Create("Frame", {
 			Name = "ThumbnailPanel",
 			Position = UDim2.fromOffset(0, 0),
 			Size = UDim2.new(0, thumbWidth, 1, 0),
+			BackgroundTransparency = 1,
+			ZIndex = 142,
+			Parent = modal,
+		})
+		Utility.Padding(thumbWrap, 12, 0, 12, 12)
+
+		local thumbCard = Utility.Create("Frame", {
+			Name = "ThumbnailCard",
+			Size = UDim2.fromScale(1, 1),
 			ClipsDescendants = true,
 			ZIndex = 142,
 			ThemeBind = {
 				BackgroundColor3 = "InsetBackground",
 			},
-			Parent = modal,
+			Parent = thumbWrap,
 		})
+		Utility.Corner(thumbCard, 12)
+		Utility.Stroke(thumbCard, "CardBorder", 1)
 
 		Utility.Create("ImageLabel", {
 			Name = "ThumbnailImage",
@@ -323,59 +359,93 @@ function KeySystem.Show(
 			Image = resolveImageAsset(thumbOpts.Image),
 			ScaleType = Enum.ScaleType.Crop,
 			ZIndex = 142,
-			Parent = thumbPanel,
+			Parent = thumbCard,
 		})
 
-		-- Subtle dark gradient at bottom so Thumbnail.Title is always readable
+		-- Rich bottom vignette so title text pops cleanly
 		local shade = Utility.Create("Frame", {
 			Name = "ThumbnailShade",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-			BackgroundTransparency = 0.35,
+			BackgroundTransparency = 0.25,
 			ZIndex = 143,
-			Parent = thumbPanel,
+			Parent = thumbCard,
 		})
 		Utility.Create("UIGradient", {
 			Rotation = 90,
 			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.85),
-				NumberSequenceKeypoint.new(0.55, 0.65),
-				NumberSequenceKeypoint.new(1, 0.10),
+				NumberSequenceKeypoint.new(0, 0.72),
+				NumberSequenceKeypoint.new(0.45, 0.58),
+				NumberSequenceKeypoint.new(1, 0.06),
 			}),
 			Parent = shade,
+		})
+
+		-- Top-left brand pill on banner
+		local brandPill = Utility.Create("Frame", {
+			Name = "BrandPill",
+			Position = UDim2.fromOffset(10, 10),
+			Size = UDim2.fromOffset(0, 20),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+			BackgroundTransparency = 0.28,
+			ZIndex = 144,
+			Parent = thumbCard,
+		})
+		Utility.Pill(brandPill)
+		Utility.Stroke(brandPill, Color3.fromRGB(255, 255, 255), 1, 0.82)
+		Utility.Padding(brandPill, 0, 8, 0, 8)
+		Utility.Create("TextLabel", {
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Text = string.upper(windowTitle or "LUXYX"),
+			TextSize = 9,
+			FontFace = Theme.Fonts.Bold,
+			TextColor3 = Color3.fromRGB(248, 250, 252),
+			ZIndex = 145,
+			Parent = brandPill,
 		})
 
 		if thumbOpts.Title and thumbOpts.Title ~= "" then
 			Utility.Create("TextLabel", {
 				Name = "ThumbnailTitle",
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 14, 1, -14),
-				Size = UDim2.new(1, -28, 0, 22),
+				Position = UDim2.new(0, 12, 1, -12),
+				Size = UDim2.new(1, -24, 0, 20),
 				BackgroundTransparency = 1,
 				Text = thumbOpts.Title,
 				TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.Bold,
-				TextColor3 = Color3.fromRGB(250, 250, 250),
+				TextColor3 = Color3.fromRGB(252, 252, 252),
 				ZIndex = 144,
-				Parent = thumbPanel,
+				Parent = thumbCard,
 			})
 		end
-
-		-- Vertical divider between Thumbnail and Form
-		Utility.Create("Frame", {
-			Name = "ThumbnailDivider",
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
-			Size = UDim2.new(0, 1, 1, 0),
-			ZIndex = 145,
-			ThemeBind = {
-				BackgroundColor3 = "Divider",
-			},
-			Parent = thumbPanel,
-		})
 	end
+
+	-- Floating Top-Right Close Pill
+	local closeBtn = Utility.Create("TextButton", {
+		Name = "CloseButton",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -14, 0, 14),
+		Size = UDim2.fromOffset(28, 28),
+		Text = "",
+		ZIndex = 148,
+		ThemeBind = {
+			BackgroundColor3 = "Surface",
+		},
+		Parent = modal,
+	})
+	Utility.Pill(closeBtn)
+	local closeStroke = Utility.Stroke(closeBtn, "CardBorder", 1)
+
+	local closeIcon = Icons.Create("x", 11, Theme.Current.TextSecondary, closeBtn)
+	closeIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
+	closeIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
+	closeIcon.Container.ZIndex = 149
 
 	-- Right (or Full) Form Column
 	local formPanel = Utility.Create("Frame", {
@@ -387,39 +457,39 @@ function KeySystem.Show(
 		ZIndex = 142,
 		Parent = modal,
 	})
+	Utility.Padding(formPanel, 20, 20, 18, 20)
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 0),
+		Padding = UDim.new(0, 14),
 		Parent = formPanel,
 	})
 
-	-- Header Bar (draggable)
+	-- Draggable Header Section (clean medallion icon + crisp title stack)
 	local header = Utility.Create("Frame", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, -34, 0, 42),
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
-		ZIndex = 142,
+		ZIndex = 143,
 		Parent = formPanel,
 	})
-	Utility.Padding(header, 0, 14, 0, 16)
 
 	local iconBadge = Utility.Create("Frame", {
 		Name = "KeyIconBadge",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(32, 32),
+		Size = UDim2.fromOffset(38, 38),
 		ZIndex = 143,
 		ThemeBind = {
-			BackgroundColor3 = "InsetBackground",
+			BackgroundColor3 = "Surface",
 		},
 		Parent = header,
 	})
-	Utility.Corner(iconBadge, 8)
-	Utility.Stroke(iconBadge, "InsetBorder", 1)
+	Utility.Corner(iconBadge, 11)
+	Utility.Stroke(iconBadge, "CardBorder", 1)
 
-	local keyIcon = Icons.Create("key", 15, Theme.Current.TextPrimary, iconBadge)
+	local keyIcon = Icons.Create("key", 17, Theme.Current.Accent, iconBadge)
 	keyIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
 	keyIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
 	keyIcon.Container.ZIndex = 144
@@ -427,8 +497,8 @@ function KeySystem.Show(
 	local titleStack = Utility.Create("Frame", {
 		Name = "TitleStack",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 44, 0.5, 0),
-		Size = UDim2.new(1, -80, 0, 34),
+		Position = UDim2.new(0, 48, 0.5, 0),
+		Size = UDim2.new(1, -48, 0, 38),
 		BackgroundTransparency = 1,
 		ZIndex = 143,
 		Parent = header,
@@ -437,19 +507,19 @@ function KeySystem.Show(
 		FillDirection = Enum.FillDirection.Vertical,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 1),
+		Padding = UDim.new(0, 2),
 		Parent = titleStack,
 	})
 
 	Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 18),
+		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
-		Text = opts.Title or windowTitle or "Key System",
-		TextSize = 14,
+		Text = opts.Title or windowTitle or "Key Verification",
+		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Bold,
+		FontFace = Theme.Fonts.ExtraBold,
 		LayoutOrder = 1,
 		ZIndex = 143,
 		ThemeBind = {
@@ -462,7 +532,7 @@ function KeySystem.Show(
 		Name = "Subtitle",
 		Size = UDim2.new(1, 0, 0, 14),
 		BackgroundTransparency = 1,
-		Text = opts.Subtitle or "Key System",
+		Text = opts.Subtitle or "Verify your access key to continue",
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -475,71 +545,21 @@ function KeySystem.Show(
 		Parent = titleStack,
 	})
 
-	local closeBtn = Utility.Create("TextButton", {
-		Name = "CloseButton",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(26, 26),
-		Text = "",
-		ZIndex = 143,
-		ThemeBind = {
-			BackgroundColor3 = "InsetBackground",
-		},
-		Parent = header,
-	})
-	Utility.Corner(closeBtn, 7)
-	Utility.Stroke(closeBtn, "InsetBorder", 1)
-
-	local closeIcon = Icons.Create("x", 11, Theme.Current.TextSecondary, closeBtn)
-	closeIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
-	closeIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
-	closeIcon.Container.ZIndex = 144
-
-	-- Header Divider
-	Utility.Create("Frame", {
-		Name = "Divider",
-		Size = UDim2.new(1, 0, 0, 1),
-		LayoutOrder = 2,
-		ZIndex = 142,
-		ThemeBind = {
-			BackgroundColor3 = "Divider",
-		},
-		Parent = formPanel,
-	})
-
-	-- Body
-	local body = Utility.Create("Frame", {
-		Name = "Body",
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		LayoutOrder = 3,
-		ZIndex = 142,
-		Parent = formPanel,
-	})
-	Utility.Padding(body, 16, 16, 16, 16)
-	Utility.Create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Vertical,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
-		Parent = body,
-	})
-
-	-- Optional Note Card
+	-- Optional Note Banner (sleek left accent bar + soft surface)
 	if opts.Note and opts.Note ~= "" then
 		local noteCard = Utility.Create("Frame", {
 			Name = "NoteCard",
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
-			LayoutOrder = 1,
+			LayoutOrder = 2,
 			ZIndex = 143,
 			ThemeBind = {
-				BackgroundColor3 = "InsetBackground",
+				BackgroundColor3 = "Surface",
 			},
-			Parent = body,
+			Parent = formPanel,
 		})
-		Utility.Corner(noteCard, 8)
-		Utility.Stroke(noteCard, "InsetBorder", 1)
+		Utility.Corner(noteCard, 10)
+		Utility.Stroke(noteCard, "SurfaceBorder", 1)
 		Utility.Padding(noteCard, 10, 12, 10, 12)
 
 		Utility.Create("TextLabel", {
@@ -560,15 +580,15 @@ function KeySystem.Show(
 		})
 	end
 
-	-- Key Input Field
+	-- Key Input Field with leading key icon & quick clear button
 	local inputGroup = Utility.Create("Frame", {
 		Name = "InputGroup",
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		LayoutOrder = 2,
+		LayoutOrder = 3,
 		ZIndex = 143,
-		Parent = body,
+		Parent = formPanel,
 	})
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -581,10 +601,10 @@ function KeySystem.Show(
 		Name = "InputLabel",
 		Size = UDim2.new(1, 0, 0, 14),
 		BackgroundTransparency = 1,
-		Text = "ACCESS KEY",
+		Text = "LICENSE / ACCESS KEY",
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
 		ZIndex = 143,
 		ThemeBind = {
@@ -595,24 +615,30 @@ function KeySystem.Show(
 
 	local inputBoxWrap = Utility.Create("Frame", {
 		Name = "InputWrap",
-		Size = UDim2.new(1, 0, 0, 38),
+		Size = UDim2.new(1, 0, 0, 42),
 		LayoutOrder = 2,
 		ZIndex = 143,
 		ThemeBind = {
-			BackgroundColor3 = "InputBackground",
+			BackgroundColor3 = "InsetBackground",
 		},
 		Parent = inputGroup,
 	})
-	Utility.Corner(inputBoxWrap, 9)
+	Utility.Corner(inputBoxWrap, 10)
 	local inputStroke = Utility.Stroke(inputBoxWrap, "InputBorder", 1)
-	Utility.Padding(inputBoxWrap, 0, 12, 0, 12)
+	Utility.Padding(inputBoxWrap, 0, 10, 0, 12)
+
+	local inputIcon = Icons.Create("key", 14, Theme.Current.TextMuted, inputBoxWrap)
+	inputIcon.Container.AnchorPoint = Vector2.new(0, 0.5)
+	inputIcon.Container.Position = UDim2.new(0, 0, 0.5, 0)
+	inputIcon.Container.ZIndex = 144
 
 	local textBox = Utility.Create("TextBox", {
 		Name = "KeyTextBox",
-		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromOffset(22, 0),
+		Size = UDim2.new(1, -46, 1, 0),
 		BackgroundTransparency = 1,
 		Text = "",
-		PlaceholderText = opts.Placeholder or "Enter your key...",
+		PlaceholderText = opts.Placeholder or "Paste your key here...",
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ClearTextOnFocus = false,
@@ -625,7 +651,47 @@ function KeySystem.Show(
 		Parent = inputBoxWrap,
 	})
 
-	-- Live Status Message
+	local clearInputBtn = Utility.Create("TextButton", {
+		Name = "ClearKeyBtn",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(20, 20),
+		BackgroundTransparency = 1,
+		Text = "",
+		Visible = false,
+		ZIndex = 145,
+		Parent = inputBoxWrap,
+	})
+	local clearInputIcon = Icons.Create("x", 10, Theme.Current.TextMuted, clearInputBtn)
+	clearInputIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
+	clearInputIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
+	clearInputIcon.Container.ZIndex = 146
+
+	maid:GiveTask(textBox:GetPropertyChangedSignal("Text"):Connect(function()
+		clearInputBtn.Visible = textBox.Text ~= ""
+	end))
+	maid:GiveTask(clearInputBtn.MouseButton1Click:Connect(function()
+		textBox.Text = ""
+		textBox:CaptureFocus()
+	end))
+
+	-- Live Status Banner Pill
+	local statusBanner = Utility.Create("Frame", {
+		Name = "StatusBanner",
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Visible = false,
+		LayoutOrder = 4,
+		ZIndex = 143,
+		ThemeBind = {
+			BackgroundColor3 = "Surface",
+		},
+		Parent = formPanel,
+	})
+	Utility.Corner(statusBanner, 9)
+	local statusStroke = Utility.Stroke(statusBanner, "CardBorder", 1)
+	Utility.Padding(statusBanner, 8, 12, 8, 12)
+
 	local statusLabel = Utility.Create("TextLabel", {
 		Name = "StatusMessage",
 		Size = UDim2.new(1, 0, 0, 0),
@@ -636,21 +702,19 @@ function KeySystem.Show(
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		FontFace = Theme.Fonts.Medium,
-		Visible = false,
-		LayoutOrder = 3,
-		ZIndex = 143,
+		ZIndex = 144,
 		TextColor3 = Theme.Current.TextSecondary,
-		Parent = body,
+		Parent = statusBanner,
 	})
 
-	-- Action Buttons Row
+	-- Action Buttons Row (with crisp icons)
 	local actionsRow = Utility.Create("Frame", {
 		Name = "ActionsRow",
-		Size = UDim2.new(1, 0, 0, 38),
+		Size = UDim2.new(1, 0, 0, 40),
 		BackgroundTransparency = 1,
-		LayoutOrder = 4,
+		LayoutOrder = 5,
 		ZIndex = 143,
-		Parent = body,
+		Parent = formPanel,
 	})
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -661,49 +725,137 @@ function KeySystem.Show(
 	})
 
 	local getKeyBtn: TextButton? = nil
+	local getKeyIcon: Icons.IconHandle? = nil
 	if hasKeyUrl then
 		getKeyBtn = Utility.Create("TextButton", {
 			Name = "GetKeyButton",
 			Size = UDim2.new(0.42, -5, 1, 0),
-			Text = opts.GetKeyText or "Get Key",
-			TextSize = 13,
-			FontFace = Theme.Fonts.SemiBold,
+			Text = "",
 			LayoutOrder = 1,
 			ZIndex = 144,
 			ThemeBind = {
-				BackgroundColor3 = "InsetBackground",
-				TextColor3 = "TextPrimary",
+				BackgroundColor3 = "Surface",
 			},
 			Parent = actionsRow,
 		})
-		Utility.Corner(getKeyBtn :: TextButton, 9)
+		Utility.Corner(getKeyBtn :: TextButton, 10)
 		local getKeyStroke = Utility.Stroke(getKeyBtn :: TextButton, "CardBorder", 1)
 
+		local gkContent = Utility.Create("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ZIndex = 145,
+			Parent = getKeyBtn,
+		})
+		Utility.Create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 7),
+			Parent = gkContent,
+		})
+
+		getKeyIcon = Icons.Create("copy", 13, Theme.Current.TextSecondary, gkContent)
+		if getKeyIcon then
+			getKeyIcon.Container.LayoutOrder = 1
+			getKeyIcon.Container.ZIndex = 146
+		end
+
+		Utility.Create("TextLabel", {
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Text = opts.GetKeyText or "Get Key",
+			TextSize = 13,
+			FontFace = Theme.Fonts.SemiBold,
+			LayoutOrder = 2,
+			ZIndex = 146,
+			ThemeBind = {
+				TextColor3 = "TextPrimary",
+			},
+			Parent = gkContent,
+		})
+
 		maid:GiveTask((getKeyBtn :: TextButton).MouseEnter:Connect(function()
-			Utility.Tween(getKeyBtn :: TextButton, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
+			Utility.Tween(getKeyBtn :: TextButton, { BackgroundColor3 = Theme.Current.SurfaceHover }, Utility.TweenFast)
 			Utility.Tween(getKeyStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+			if getKeyIcon then
+				getKeyIcon:SetColor(Theme.Current.TextPrimary, true)
+			end
 		end))
 		maid:GiveTask((getKeyBtn :: TextButton).MouseLeave:Connect(function()
-			Utility.Tween(getKeyBtn :: TextButton, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
+			Utility.Tween(getKeyBtn :: TextButton, { BackgroundColor3 = Theme.Current.Surface }, Utility.TweenFast)
 			Utility.Tween(getKeyStroke, { Color = Theme.Current.CardBorder }, Utility.TweenFast)
+			if getKeyIcon then
+				getKeyIcon:SetColor(Theme.Current.TextSecondary, true)
+			end
 		end))
 	end
 
 	local verifyBtn = Utility.Create("TextButton", {
 		Name = "VerifyButton",
 		Size = if hasKeyUrl then UDim2.new(0.58, -5, 1, 0) else UDim2.fromScale(1, 1),
-		Text = opts.VerifyText or "Submit",
-		TextSize = 13,
-		FontFace = Theme.Fonts.Bold,
+		Text = "",
 		LayoutOrder = 2,
 		ZIndex = 144,
 		ThemeBind = {
 			BackgroundColor3 = "ButtonBackground",
-			TextColor3 = "ButtonText",
 		},
 		Parent = actionsRow,
 	})
-	Utility.Corner(verifyBtn, 9)
+	Utility.Corner(verifyBtn, 10)
+
+	local verifyContent = Utility.Create("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 145,
+		Parent = verifyBtn,
+	})
+	Utility.Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 7),
+		Parent = verifyContent,
+	})
+
+	local verifyIcon = Icons.Create("check", 13, Theme.Current.ButtonText, verifyContent)
+	verifyIcon.Container.LayoutOrder = 1
+	verifyIcon.Container.ZIndex = 146
+
+	local verifyLabel = Utility.Create("TextLabel", {
+		Size = UDim2.new(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Text = opts.VerifyText or "Unlock",
+		TextSize = 13,
+		FontFace = Theme.Fonts.Bold,
+		LayoutOrder = 2,
+		ZIndex = 146,
+		ThemeBind = {
+			TextColor3 = "ButtonText",
+		},
+		Parent = verifyContent,
+	})
+
+	-- Subtle footer hint
+	Utility.Create("TextLabel", {
+		Name = "FooterHint",
+		Size = UDim2.new(1, 0, 0, 14),
+		BackgroundTransparency = 1,
+		Text = if saveKey then "Key is saved automatically · Press Enter to unlock" else "Press Enter to verify your key",
+		TextSize = 10,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		FontFace = Theme.Fonts.Regular,
+		LayoutOrder = 6,
+		ZIndex = 143,
+		ThemeBind = {
+			TextColor3 = "TextMuted",
+		},
+		Parent = formPanel,
+	})
 
 	Utility.MakeDraggable(header, modal, maid)
 
@@ -713,7 +865,8 @@ function KeySystem.Show(
 	local function setStatus(msg: string, color: Color3)
 		statusLabel.Text = msg
 		statusLabel.TextColor3 = color
-		statusLabel.Visible = msg ~= ""
+		statusStroke.Color = color
+		statusBanner.Visible = msg ~= ""
 	end
 
 	local function shakeModal()
@@ -738,8 +891,8 @@ function KeySystem.Show(
 			return
 		end
 		busy = true
-		verifyBtn.Text = "Checking..."
-		setStatus("Validating key...", Theme.Current.TextSecondary)
+		verifyLabel.Text = "Verifying..."
+		setStatus("Checking your key...", Theme.Current.TextSecondary)
 
 		local rawInput = textBox.Text
 		task.spawn(function()
@@ -752,8 +905,10 @@ function KeySystem.Show(
 				if saveKey then
 					tryWriteSavedKey(filePath, folderToEnsure, trimmed)
 				end
-				setStatus(msg or "Key verified! Unlocking...", Theme.Current.Success)
+				verifyLabel.Text = "Unlocked"
+				setStatus(msg or "Key verified! Opening interface...", Theme.Current.Success)
 				Utility.Tween(inputStroke, { Color = Theme.Current.Success }, Utility.TweenFast)
+				inputIcon:SetColor(Theme.Current.Success, true)
 				task.wait(0.28)
 				if closed then
 					return
@@ -766,9 +921,10 @@ function KeySystem.Show(
 				onUnlocked(trimmed)
 			else
 				busy = false
-				verifyBtn.Text = opts.VerifyText or "Submit"
+				verifyLabel.Text = opts.VerifyText or "Unlock"
 				setStatus(msg or "Invalid key. Please try again.", Theme.Current.Danger)
 				Utility.Tween(inputStroke, { Color = Theme.Current.Danger }, Utility.TweenFast)
+				inputIcon:SetColor(Theme.Current.Danger, true)
 				shakeModal()
 				if opts.OnFail then
 					Utility.SafeCall(opts.OnFail, rawInput, msg)
@@ -779,9 +935,11 @@ function KeySystem.Show(
 
 	maid:GiveTask(textBox.Focused:Connect(function()
 		Utility.Tween(inputStroke, { Color = Theme.Current.InputFocusBorder }, Utility.TweenFast)
+		inputIcon:SetColor(Theme.Current.Accent, true)
 	end))
 	maid:GiveTask(textBox.FocusLost:Connect(function(enterPressed: boolean)
 		Utility.Tween(inputStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
+		inputIcon:SetColor(Theme.Current.TextMuted, true)
 		if enterPressed then
 			submitKey()
 		end
@@ -792,6 +950,12 @@ function KeySystem.Show(
 	end))
 	maid:GiveTask(verifyBtn.MouseLeave:Connect(function()
 		Utility.Tween(verifyBtn, { BackgroundColor3 = Theme.Current.ButtonBackground }, Utility.TweenFast)
+	end))
+	maid:GiveTask(verifyBtn.MouseButton1Down:Connect(function()
+		Utility.Tween(verifyBtn, { BackgroundColor3 = Theme.Current.ButtonActive }, Utility.TweenFast)
+	end))
+	maid:GiveTask(verifyBtn.MouseButton1Up:Connect(function()
+		Utility.Tween(verifyBtn, { BackgroundColor3 = Theme.Current.ButtonHover }, Utility.TweenFast)
 	end))
 	maid:GiveTask(verifyBtn.MouseButton1Click:Connect(submitKey))
 
@@ -808,10 +972,12 @@ function KeySystem.Show(
 
 	maid:GiveTask(closeBtn.MouseEnter:Connect(function()
 		Utility.Tween(closeBtn, { BackgroundColor3 = Theme.Current.SurfaceHover }, Utility.TweenFast)
-		closeIcon:SetColor(Theme.Current.TextPrimary, true)
+		Utility.Tween(closeStroke, { Color = Theme.Current.Danger }, Utility.TweenFast)
+		closeIcon:SetColor(Theme.Current.Danger, true)
 	end))
 	maid:GiveTask(closeBtn.MouseLeave:Connect(function()
-		Utility.Tween(closeBtn, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
+		Utility.Tween(closeBtn, { BackgroundColor3 = Theme.Current.Surface }, Utility.TweenFast)
+		Utility.Tween(closeStroke, { Color = Theme.Current.CardBorder }, Utility.TweenFast)
 		closeIcon:SetColor(Theme.Current.TextSecondary, true)
 	end))
 	maid:GiveTask(closeBtn.MouseButton1Click:Connect(function()
@@ -829,14 +995,22 @@ function KeySystem.Show(
 	end))
 
 	maid:GiveTask(Theme.Changed:Connect(function(palette)
-		keyIcon:SetColor(palette.TextPrimary, false)
+		keyIcon:SetColor(palette.Accent, false)
+		inputIcon:SetColor(palette.TextMuted, false)
+		clearInputIcon:SetColor(palette.TextMuted, false)
 		closeIcon:SetColor(palette.TextSecondary, false)
+		verifyIcon:SetColor(palette.ButtonText, false)
+		if getKeyIcon then
+			getKeyIcon:SetColor(palette.TextSecondary, false)
+		end
 	end))
 
 	maid:GiveTask(overlay)
 
-	modal.Position = UDim2.new(0.5, 0, 0.5, 16)
-	Utility.Tween(modal, { Position = UDim2.fromScale(0.5, 0.5) }, Utility.TweenBounce)
+	modalScale.Scale = targetModalScale * 0.92
+	modal.Position = UDim2.new(0.5, 0, 0.5, 14)
+	Utility.Tween(modal, { Position = UDim2.fromScale(0.5, 0.5) }, Utility.TweenSpring)
+	Utility.Tween(modalScale, { Scale = targetModalScale }, Utility.TweenSpring)
 
 	return overlay
 end
