@@ -411,6 +411,15 @@ AppearanceSection:AddDropdown({
 })
 
 AppearanceSection:AddToggle({
+	Title = "Always Show HUD Watermark",
+	Description = "Keep the floating FPS / Ping / Timer pill bar visible",
+	Default = false,
+	Callback = function(enabled)
+		Window:SetWatermark(enabled)
+	end,
+})
+
+AppearanceSection:AddToggle({
 	Title = "Compact Sidebar Rail",
 	Description = "Collapse sidebar into icon-only navigation",
 	Default = false,

@@ -442,6 +442,32 @@ __modules["Core/Icons"] = function()
 				addLine(parent, 0.74, 0.46, 0.28, 1.4, -55, color, tintList)
 				addLine(parent, 0.86, 0.54, 0.16, 1.4, 0, color, tintList)
 			end,
+
+			["signal"] = function(parent, color, tintList)
+				local bars = {
+					{ x = 0.20, h = 0.22 },
+					{ x = 0.40, h = 0.40 },
+					{ x = 0.60, h = 0.58 },
+					{ x = 0.80, h = 0.76 },
+				}
+				for _, b in ipairs(bars) do
+					local bar = Utility.Create("Frame", {
+						AnchorPoint = Vector2.new(0.5, 1),
+						Position = UDim2.fromScale(b.x, 0.86),
+						Size = UDim2.new(0, 2, b.h, 0),
+						BackgroundColor3 = color,
+						Parent = parent,
+					})
+					Utility.Pill(bar)
+					table.insert(tintList, { inst = bar, prop = "BackgroundColor3" })
+				end
+			end,
+
+			["clock"] = function(parent, color, tintList)
+				addRing(parent, 0.5, 0.5, 0.80, 1.35, color, tintList)
+				addLine(parent, 0.5, 0.39, 0.26, 1.35, 90, color, tintList)
+				addLine(parent, 0.59, 0.55, 0.22, 1.35, 28, color, tintList)
+			end,
 		}
 
 	-- Aliases for convenience
@@ -450,6 +476,10 @@ __modules["Core/Icons"] = function()
 		home = "dashboard",
 		stats = "activity",
 		monitor = "activity",
+		ping = "signal",
+		wifi = "signal",
+		time = "clock",
+		timer = "clock",
 		party = "users",
 		people = "users",
 		member = "user",
@@ -1058,6 +1088,62 @@ __modules["Core/Theme"] = function()
 			Warning = Color3.fromRGB(245, 184, 65),
 			Danger = Color3.fromRGB(244, 63, 94),
 			Info = Color3.fromRGB(96, 165, 250),
+		},
+
+		-- Festive Christmas: Deep winter evergreen canvas + spruce surfaces + crimson red accent + snow white highlights
+		Christmas = {
+			WindowBackground = Color3.fromRGB(10, 17, 13), -- #0A110D deep pine night
+			WindowBorder = Color3.fromRGB(36, 60, 46), -- #243C2E frosted pine border
+			SidebarBackground = Color3.fromRGB(13, 22, 17), -- #0D1611
+			TopBarBackground = Color3.fromRGB(10, 17, 13), -- #0A110D
+			TabBarBackground = Color3.fromRGB(13, 22, 17), -- #0D1611
+			TabBarBorder = Color3.fromRGB(30, 50, 39), -- #1E3227
+			TabActiveBackground = Color3.fromRGB(25, 42, 33), -- #192A21
+			TabActiveBorder = Color3.fromRGB(185, 45, 58), -- festive holly red trim
+			TabHoverBackground = Color3.fromRGB(19, 32, 25), -- #132019
+			Surface = Color3.fromRGB(17, 29, 22), -- #111D16
+			SurfaceHover = Color3.fromRGB(23, 39, 30), -- #17271E
+			SurfaceBorder = Color3.fromRGB(36, 60, 46), -- #243C2E
+			Card = Color3.fromRGB(20, 34, 26), -- #14221A
+			CardHover = Color3.fromRGB(27, 45, 35), -- #1B2D23
+			CardBorder = Color3.fromRGB(44, 72, 56), -- #2C4838
+			CardBorderHover = Color3.fromRGB(220, 56, 70), -- warm crimson hover glow
+			InsetBackground = Color3.fromRGB(12, 20, 15), -- #0C140F
+			InsetHover = Color3.fromRGB(18, 30, 23), -- #121E17
+			InsetBorder = Color3.fromRGB(32, 54, 42), -- #20362A
+			InputBackground = Color3.fromRGB(9, 15, 12), -- #090F0C
+			InputBorder = Color3.fromRGB(42, 68, 53), -- #2A4435
+			InputFocusBorder = Color3.fromRGB(239, 68, 68), -- crisp holiday red focus
+			ButtonBackground = Color3.fromRGB(220, 38, 56), -- #DC2638 festive crimson button
+			ButtonHover = Color3.fromRGB(239, 68, 82), -- #EF4452
+			ButtonActive = Color3.fromRGB(190, 28, 45), -- #BE1C2D
+			ButtonText = Color3.fromRGB(255, 252, 252), -- snow white text
+			ButtonBorder = Color3.fromRGB(248, 113, 113), -- soft candy-cane highlight
+			BadgeBackground = Color3.fromRGB(254, 242, 242), -- warm snow-white pill
+			BadgeText = Color3.fromRGB(153, 27, 42), -- deep holly red badge text
+			TextPrimary = Color3.fromRGB(248, 252, 250), -- crisp snow white
+			TextSecondary = Color3.fromRGB(167, 194, 179), -- frosted pine sage
+			TextMuted = Color3.fromRGB(110, 140, 124), -- muted winter spruce
+			Accent = Color3.fromRGB(239, 68, 68), -- #EF4444 holiday red
+			AccentHover = Color3.fromRGB(248, 113, 113), -- #F87171
+			AccentText = Color3.fromRGB(255, 255, 255),
+			ToggleOff = Color3.fromRGB(36, 58, 46), -- #243A2E
+			ToggleKnobOn = Color3.fromRGB(255, 255, 255), -- snow white knob on red track
+			ToggleKnobOff = Color3.fromRGB(167, 194, 179),
+			ToggleKnob = Color3.fromRGB(255, 252, 252),
+			TrafficRed = Color3.fromRGB(239, 68, 68),
+			TrafficYellow = Color3.fromRGB(251, 191, 36), -- warm star gold
+			TrafficGreen = Color3.fromRGB(34, 197, 94), -- evergreen
+			ChevronBackground = Color3.fromRGB(15, 26, 20),
+			ChevronBorder = Color3.fromRGB(40, 66, 52),
+			TooltipBackground = Color3.fromRGB(18, 30, 23),
+			TooltipBorder = Color3.fromRGB(58, 92, 73),
+			ScrollBar = Color3.fromRGB(54, 86, 68),
+			Divider = Color3.fromRGB(32, 54, 42),
+			Success = Color3.fromRGB(52, 211, 120), -- festive evergreen bright
+			Warning = Color3.fromRGB(251, 191, 36), -- warm Christmas gold
+			Danger = Color3.fromRGB(239, 68, 68), -- crimson red
+			Info = Color3.fromRGB(186, 230, 253), -- icy frost blue
 		},
 	}
 
@@ -7642,6 +7728,8 @@ __modules["Layout/Window"] = function()
 	local UserInputService = game:GetService("UserInputService")
 	local Players = game:GetService("Players")
 	local RunService = game:GetService("RunService")
+	local MarketplaceService = game:GetService("MarketplaceService")
+	local Stats = game:GetService("Stats")
 
 	local Signal = __require("Core/Signal")
 	local Utility = __require("Core/Utility")
@@ -7669,6 +7757,7 @@ __modules["Layout/Window"] = function()
 		TabMaxWidth: number?,
 		CloseBehavior: ("Hide" | "Destroy")?,
 		DestroyExisting: boolean?,
+		Watermark: boolean?,
 		Folder: string?,
 		Parent: Instance?,
 		OnClose: (() -> ())?,
@@ -7679,6 +7768,45 @@ __modules["Layout/Window"] = function()
 	local FOOTER_HEIGHT = 46
 	local SIDEBAR_COLLAPSED_WIDTH = 62
 	local DEFAULT_LOGO_ASSET = "rbxassetid://126529369233577"
+
+	local function formatDockTime(seconds: number): string
+		local total = math.max(0, math.floor(seconds))
+		local hours = math.floor(total / 3600)
+		local mins = math.floor((total % 3600) / 60)
+		local secs = total % 60
+		if hours > 0 then
+			return string.format("%02d:%02d:%02d", hours, mins, secs)
+		end
+		return string.format("%02d:%02d", mins, secs)
+	end
+
+	local function readDockPingMs(localPlayer: Player?): number
+		local okStats, statsPing = pcall(function()
+			local net = Stats:FindFirstChild("Network")
+			if net then
+				local serverStats = net:FindFirstChild("ServerStatsItem")
+				if serverStats then
+					local dataPing = serverStats:FindFirstChild("Data Ping")
+					if dataPing and (dataPing :: any).GetValue then
+						return (dataPing :: any):GetValue()
+					end
+				end
+			end
+			return nil
+		end)
+		if okStats and type(statsPing) == "number" and statsPing == statsPing and statsPing >= 0 then
+			return math.round(statsPing)
+		end
+		if localPlayer then
+			local okPlayer, netPing = pcall(function()
+				return localPlayer:GetNetworkPing() * 1000
+			end)
+			if okPlayer and type(netPing) == "number" and netPing == netPing and netPing >= 0 then
+				return math.round(netPing)
+			end
+		end
+		return 0
+	end
 
 	local function resolveLogoAsset(logo: (string | number | boolean)?): string?
 		if type(logo) == "number" then
@@ -8368,23 +8496,37 @@ __modules["Layout/Window"] = function()
 		})
 
 		-- ========================================================================
-		-- FLOATING RESTORE DOCK (shown cleanly when window is minimized)
+		-- FLOATING HUD WATERMARK / RESTORE DOCK (sleek pill bar with live metrics)
 		-- ========================================================================
+		local watermarkEnabled = opts.Watermark == true
+		local sessionStartTime = os.clock()
+
 		local restoreDock = Utility.Create("Frame", {
 			Name = "RestoreDock",
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 16),
-			Size = UDim2.fromOffset(312, 46),
-			Visible = false,
+			Position = UDim2.new(0.5, 0, 0, getDockTopY()),
+			Size = UDim2.fromOffset(0, 38),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Visible = watermarkEnabled,
+			Active = true,
 			ZIndex = 120,
 			ThemeBind = {
-				BackgroundColor3 = "Surface",
+				BackgroundColor3 = "WindowBackground",
 			},
 			Parent = screenGui,
 		})
-		Utility.Corner(restoreDock, 14)
+		Utility.Corner(restoreDock, 12)
 		local dockStroke = Utility.Stroke(restoreDock, "CardBorder", 1)
-		Utility.Padding(restoreDock, 0, 9, 0, 12)
+		Utility.Padding(restoreDock, 0, 14, 0, 14)
+
+		Utility.Create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Left,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 10),
+			Parent = restoreDock,
+		})
 
 		local dockScale = Utility.Create("UIScale", {
 			Name = "DockScale",
@@ -8394,154 +8536,151 @@ __modules["Layout/Window"] = function()
 
 		maid:GiveTask(restoreDock.MouseEnter:Connect(function()
 			Utility.Tween(dockStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+			tooltipManager:Show(restoreDock, "Click to toggle UI · Drag to move")
 		end))
 		maid:GiveTask(restoreDock.MouseLeave:Connect(function()
 			Utility.Tween(dockStroke, { Color = Theme.Current.CardBorder }, Utility.TweenFast)
+			tooltipManager:Hide(restoreDock)
 		end))
 
-		local dockLeft = Utility.Create("Frame", {
-			Size = UDim2.new(0, 104, 1, 0),
-			BackgroundTransparency = 1,
-			ZIndex = 121,
-			Parent = restoreDock,
-		})
-		Utility.Create("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(0, 8),
-			Parent = dockLeft,
-		})
-
-		local dockIconHandle: Icons.IconHandle? = nil
-		local dockLogoLetter: TextLabel? = nil
-		if logoAsset then
-			local dockBadge = Utility.Create("Frame", {
-				Name = "DockLogo",
-				Size = UDim2.fromOffset(26, 26),
-				BackgroundTransparency = 1,
-				LayoutOrder = 1,
-				ZIndex = 121,
-				Parent = dockLeft,
-			})
-			Utility.Create("ImageLabel", {
-				Name = "LogoImage",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Image = logoAsset,
-				ImageColor3 = Color3.fromRGB(255, 255, 255),
-				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 122,
-				Parent = dockBadge,
-			})
-		else
-			local dockBadge = Utility.Create("Frame", {
-				Size = UDim2.fromOffset(22, 22),
-				LayoutOrder = 1,
-				ZIndex = 121,
-				ThemeBind = { BackgroundColor3 = "ButtonBackground" },
-				Parent = dockLeft,
-			})
-			Utility.Corner(dockBadge, 6)
-			if type(logoOption) == "string" and logoOption ~= "" then
-				dockIconHandle = Icons.Create(logoOption, 12, Theme.Current.ButtonText, dockBadge)
-				dockIconHandle.Container.AnchorPoint = Vector2.new(0.5, 0.5)
-				dockIconHandle.Container.Position = UDim2.fromScale(0.5, 0.5)
-				dockIconHandle.Container.ZIndex = 122
-			else
-				local firstChar = string.upper(string.sub(titleText, 1, 1))
-				dockLogoLetter = Utility.Create("TextLabel", {
-					Size = UDim2.fromScale(1, 1),
-					BackgroundTransparency = 1,
-					Text = if firstChar ~= "" then firstChar else "L",
-					TextSize = 11,
-					FontFace = Theme.Fonts.ExtraBold,
-					ZIndex = 122,
-					ThemeBind = { TextColor3 = "ButtonText" },
-					Parent = dockBadge,
-				})
-			end
-		end
-
+		-- Brand Title (e.g. "luxyX")
 		local dockTitle = Utility.Create("TextLabel", {
-			Size = UDim2.new(1, if logoAsset then -34 else -30, 1, 0),
+			Name = "DockTitle",
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundTransparency = 1,
 			Text = titleText,
 			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
 			FontFace = Theme.Fonts.Bold,
-			LayoutOrder = 2,
+			LayoutOrder = 1,
 			ZIndex = 121,
 			ThemeBind = { TextColor3 = "TextPrimary" },
-			Parent = dockLeft,
+			Parent = restoreDock,
 		})
 
-		-- Subtle hairline separator between brand and live telemetry
+		-- High-contrast Pill Badge (e.g. Game/Experience name or Window Badge)
+		local initialDockBadge = if opts.Badge and opts.Badge ~= "" then opts.Badge else (opts.Subtitle or "In Game")
+		local dockBadgeFrame = Utility.Create("Frame", {
+			Name = "DockBadge",
+			Size = UDim2.fromOffset(0, 22),
+			AutomaticSize = Enum.AutomaticSize.X,
+			LayoutOrder = 2,
+			ZIndex = 121,
+			ThemeBind = {
+				BackgroundColor3 = "BadgeBackground",
+			},
+			Parent = restoreDock,
+		})
+		Utility.Pill(dockBadgeFrame)
+		Utility.Padding(dockBadgeFrame, 0, 10, 0, 10)
+
+		local dockBadgeLabel = Utility.Create("TextLabel", {
+			Name = "DockBadgeLabel",
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Text = initialDockBadge,
+			TextSize = 11,
+			FontFace = Theme.Fonts.Bold,
+			ZIndex = 122,
+			ThemeBind = {
+				TextColor3 = "BadgeText",
+			},
+			Parent = dockBadgeFrame,
+		})
+
+		-- If no explicit Badge was passed, auto-resolve the current Roblox Place name
+		if not opts.Badge or opts.Badge == "" then
+			task.spawn(function()
+				if game.PlaceId and game.PlaceId > 0 then
+					local okInfo, info = pcall(function()
+						return MarketplaceService:GetProductInfo(game.PlaceId)
+					end)
+					if okInfo and type(info) == "table" and type(info.Name) == "string" and info.Name ~= "" then
+						if dockBadgeLabel.Parent then
+							dockBadgeLabel.Text = info.Name
+						end
+					end
+				end
+			end)
+		end
+
+		-- Subtle hairline vertical separator
 		Utility.Create("Frame", {
 			Name = "DockDivider",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 106, 0.5, 0),
-			Size = UDim2.fromOffset(1, 18),
+			Size = UDim2.fromOffset(1, 16),
+			LayoutOrder = 3,
 			ZIndex = 121,
 			ThemeBind = { BackgroundColor3 = "Divider" },
 			Parent = restoreDock,
 		})
 
-		local dockPerformanceDot = Utility.Create("Frame", {
-			Name = "PerformanceDot",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 118, 0.5, 0),
-			Size = UDim2.fromOffset(7, 7),
-			BackgroundColor3 = Theme.Current.Success,
-			ZIndex = 121,
-			Parent = restoreDock,
-		})
-		Utility.Pill(dockPerformanceDot)
-		local dockPerformance = Utility.Create("TextLabel", {
-			Name = "Performance",
-			Position = UDim2.new(0, 131, 0, 0),
-			Size = UDim2.fromOffset(90, 46),
-			BackgroundTransparency = 1,
-			Text = "-- FPS · --ms",
-			TextSize = 11,
-			FontFace = Theme.Fonts.Mono,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ThemeBind = { TextColor3 = "TextSecondary" },
-			ZIndex = 121,
-			Parent = restoreDock,
-		})
+		-- Helper to build a sleek icon + bold metric + muted unit group
+		local function createDockMetric(
+			name: string,
+			iconName: string,
+			initialValue: string,
+			unitText: string?,
+			order: number
+		): (Icons.IconHandle, TextLabel)
+			local group = Utility.Create("Frame", {
+				Name = name,
+				Size = UDim2.fromOffset(0, 22),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				LayoutOrder = order,
+				ZIndex = 121,
+				Parent = restoreDock,
+			})
+			Utility.Create("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 5),
+				Parent = group,
+			})
 
-		local restoreBtn = Utility.Create("TextButton", {
-			Name = "RestoreBtn",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, 0, 0.5, 0),
-			Size = UDim2.fromOffset(68, 30),
-			Text = "Open",
-			TextSize = 12,
-			FontFace = Theme.Fonts.Bold,
-			ZIndex = 122,
-			ThemeBind = {
-				BackgroundColor3 = "ButtonBackground",
-				TextColor3 = "ButtonText",
-			},
-			Parent = restoreDock,
-		})
-		Utility.Corner(restoreBtn, 9)
+			local icon = Icons.Create(iconName, 13, Theme.Current.TextMuted, group)
+			icon.Container.LayoutOrder = 1
+			icon.Container.ZIndex = 122
 
-		maid:GiveTask(restoreBtn.MouseEnter:Connect(function()
-			Utility.Tween(restoreBtn, { BackgroundColor3 = Theme.Current.ButtonHover }, Utility.TweenFast)
-		end))
-		maid:GiveTask(restoreBtn.MouseLeave:Connect(function()
-			Utility.Tween(restoreBtn, { BackgroundColor3 = Theme.Current.ButtonBackground }, Utility.TweenFast)
-		end))
-		maid:GiveTask(restoreBtn.MouseButton1Down:Connect(function()
-			Utility.Tween(restoreBtn, { BackgroundColor3 = Theme.Current.ButtonActive }, Utility.TweenFast)
-		end))
-		maid:GiveTask(restoreBtn.MouseButton1Up:Connect(function()
-			Utility.Tween(restoreBtn, { BackgroundColor3 = Theme.Current.ButtonHover }, Utility.TweenFast)
-		end))
+			local valueLabel = Utility.Create("TextLabel", {
+				Name = "Value",
+				Size = UDim2.new(0, 0, 1, 0),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = initialValue,
+				TextSize = 13,
+				FontFace = Theme.Fonts.Bold,
+				LayoutOrder = 2,
+				ZIndex = 122,
+				ThemeBind = { TextColor3 = "TextPrimary" },
+				Parent = group,
+			})
 
-		Utility.MakeDraggable(restoreDock, restoreDock, maid)
+			if unitText and unitText ~= "" then
+				Utility.Create("TextLabel", {
+					Name = "Unit",
+					Size = UDim2.new(0, 0, 1, 0),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundTransparency = 1,
+					Text = unitText,
+					TextSize = 10,
+					FontFace = Theme.Fonts.Medium,
+					LayoutOrder = 3,
+					ZIndex = 122,
+					ThemeBind = { TextColor3 = "TextMuted" },
+					Parent = group,
+				})
+			end
+
+			return icon, valueLabel
+		end
+
+		local dockFpsIcon, dockFpsValue = createDockMetric("DockFPS", "activity", "60", "FPS", 4)
+		local dockPingIcon, dockPingValue = createDockMetric("DockPing", "signal", "0", "ms", 5)
+		local dockClockIcon, dockTimeValue = createDockMetric("DockTime", "clock", "00:00", nil, 6)
 
 		-- Bottom-Right Resize Grip (//)
 		local resizeBtn = Utility.Create("TextButton", {
@@ -8568,11 +8707,11 @@ __modules["Layout/Window"] = function()
 		maid:GiveTask(Theme.Changed:Connect(function(palette)
 			gripIcon:SetColor(palette.TextMuted, false)
 			collapseSidebarIcon:SetColor(palette.TextSecondary, false)
+			dockFpsIcon:SetColor(palette.TextMuted, false)
+			dockPingIcon:SetColor(palette.TextMuted, false)
+			dockClockIcon:SetColor(palette.TextMuted, false)
 			if logoIconHandle then
 				logoIconHandle:SetColor(palette.ButtonText, false)
-			end
-			if dockIconHandle then
-				dockIconHandle:SetColor(palette.ButtonText, false)
 			end
 		end))
 
@@ -8590,8 +8729,11 @@ __modules["Layout/Window"] = function()
 			_badgeFrame = badgeFrame,
 			_badgeLabel = badgeLabel,
 			_dockTitle = dockTitle,
+			_dockBadgeFrame = dockBadgeFrame,
+			_dockBadgeLabel = dockBadgeLabel,
 			_restoreDock = restoreDock,
 			_dockScale = dockScale,
+			_watermarkEnabled = watermarkEnabled,
 			_mainScale = mainScale,
 			_sidebar = sidebar,
 			_sidebarExpandedWidth = sidebarExpandedWidth,
@@ -8631,7 +8773,6 @@ __modules["Layout/Window"] = function()
 			_tabMaxWidth = opts.TabMaxWidth,
 			_library = library,
 			_logoLetter = logoLetter,
-			_dockLogoLetter = dockLogoLetter,
 			_footerLabel = footerLabel,
 		}, Window)
 
@@ -8649,35 +8790,87 @@ __modules["Layout/Window"] = function()
 			end,
 		}
 
+		-- Drag or click on RestoreDock (drag > 6px moves dock; tap/click toggles window)
+		do
+			local dockDragging = false
+			local dockMoved = false
+			local dockDragInput: InputObject? = nil
+			local dockDragStart = Vector3.zero
+			local dockStartPos = restoreDock.Position
+
+			maid:GiveTask(restoreDock.InputBegan:Connect(function(input: InputObject)
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
+					dockDragging = true
+					dockMoved = false
+					dockDragStart = input.Position
+					dockStartPos = restoreDock.Position
+
+					local conn: RBXScriptConnection
+					conn = input.Changed:Connect(function()
+						if input.UserInputState == Enum.UserInputState.End then
+							dockDragging = false
+							conn:Disconnect()
+							if not dockMoved and not self._destroyed and self._unlocked then
+								tooltipManager:Hide(restoreDock)
+								if self._minimized then
+									self:SetMinimized(false)
+								else
+									self:SetVisible(not self._visible)
+								end
+							end
+						end
+					end)
+				end
+			end))
+
+			maid:GiveTask(restoreDock.InputChanged:Connect(function(input: InputObject)
+				if
+					input.UserInputType == Enum.UserInputType.MouseMovement
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
+					dockDragInput = input
+				end
+			end))
+
+			maid:GiveTask(UserInputService.InputChanged:Connect(function(input: InputObject)
+				if dockDragging and input == dockDragInput then
+					local delta = input.Position - dockDragStart
+					if delta.Magnitude > 6 then
+						dockMoved = true
+					end
+					if dockMoved then
+						restoreDock.Position = UDim2.new(
+							dockStartPos.X.Scale,
+							math.round(dockStartPos.X.Offset + delta.X),
+							dockStartPos.Y.Scale,
+							math.round(dockStartPos.Y.Offset + delta.Y)
+						)
+					end
+				end
+			end))
+		end
+
 		local sampledFrames = 0
 		local sampleElapsed = 0
 		maid:GiveTask(RunService.RenderStepped:Connect(function(dt)
-			if not self._minimized then
+			if not restoreDock.Visible then
 				return
 			end
 			sampledFrames += 1
 			sampleElapsed += dt
-			if sampleElapsed < 1 then
+			if sampleElapsed < 0.5 then
 				return
 			end
 
 			local fps = math.floor(sampledFrames / sampleElapsed + 0.5)
-			local pingMs = 0
-			local localPlayer = Players.LocalPlayer
-			if localPlayer then
-				local ok, ping = pcall(function()
-					return localPlayer:GetNetworkPing()
-				end)
-				if ok and type(ping) == "number" then
-					pingMs = math.floor(ping * 1000 + 0.5)
-				end
-			end
-			dockPerformance.Text = string.format("%d FPS · %dms", fps, pingMs)
-			local dotColor = if fps >= 50 and pingMs <= 100
-				then Theme.Current.Success
-				elseif fps >= 30 and pingMs <= 180 then Theme.Current.Warning
-				else Theme.Current.Danger
-			Utility.Tween(dockPerformanceDot, { BackgroundColor3 = dotColor }, Utility.TweenSmooth)
+			local pingMs = readDockPingMs(Players.LocalPlayer)
+			dockFpsValue.Text = tostring(fps)
+			dockPingValue.Text = tostring(pingMs)
+			dockTimeValue.Text = formatDockTime(os.clock() - sessionStartTime)
+
 			sampledFrames = 0
 			sampleElapsed = 0
 		end))
@@ -8734,9 +8927,9 @@ __modules["Layout/Window"] = function()
 				end
 			end
 
-			-- Fit Restore Dock width & safe top offset for mobile topbar
-			local dockW = math.min(312, math.max(240, math.round(vp.X - 24)))
-			restoreDock.Size = UDim2.fromOffset(dockW, 46)
+			-- Keep Restore Dock scaled cleanly on very narrow screens & safe top offset for mobile topbar
+			local targetDockScale = if vp.X < 460 then math.clamp(vp.X / 480, 0.72, 1) else 1
+			dockScale.Scale = targetDockScale
 			if self._minimized then
 				restoreDock.Position = UDim2.new(0.5, 0, 0, getDockTopY())
 			end
@@ -8797,10 +8990,6 @@ __modules["Layout/Window"] = function()
 		maid:GiveTask(minimizeBtn.MouseButton1Click:Connect(function()
 			tooltipManager:Hide(minimizeBtn)
 			self:SetMinimized(true)
-		end))
-
-		maid:GiveTask(restoreBtn.MouseButton1Click:Connect(function()
-			self:SetMinimized(false)
 		end))
 
 		maid:GiveTask(maximizeBtn.MouseButton1Click:Connect(function()
@@ -9045,9 +9234,6 @@ __modules["Layout/Window"] = function()
 		if self._logoLetter then
 			self._logoLetter.Text = letter
 		end
-		if self._dockLogoLetter then
-			self._dockLogoLetter.Text = letter
-		end
 	end
 
 	function Window:SetBadge(text: string?)
@@ -9055,8 +9241,20 @@ __modules["Layout/Window"] = function()
 			self._badgeLabel.Text = text
 			self._badgeFrame.Visible = true
 			self._subtitleLabel.Text = text
+			self._dockBadgeLabel.Text = text
+			self._dockBadgeFrame.Visible = true
 		else
 			self._badgeFrame.Visible = false
+			self._dockBadgeFrame.Visible = false
+		end
+	end
+
+	function Window:SetWatermark(enabled: boolean)
+		self._watermarkEnabled = enabled
+		if enabled then
+			self._restoreDock.Visible = true
+		elseif not self._minimized then
+			self._restoreDock.Visible = false
 		end
 	end
 
@@ -9079,14 +9277,18 @@ __modules["Layout/Window"] = function()
 					self._mainScale.Scale = 1
 				end
 			end)
-			self._restoreDock.Visible = true
-			local targetDockY = self._getDockTopY()
-			self._restoreDock.Position = UDim2.new(0.5, 0, 0, targetDockY - 18)
-			self._dockScale.Scale = 0.92
-			Utility.Tween(self._restoreDock, { Position = UDim2.new(0.5, 0, 0, targetDockY) }, Utility.TweenSpring)
-			Utility.Tween(self._dockScale, { Scale = 1 }, Utility.TweenSpring)
+			if not self._watermarkEnabled then
+				self._restoreDock.Visible = true
+				local targetDockY = self._getDockTopY()
+				self._restoreDock.Position = UDim2.new(0.5, 0, 0, targetDockY - 18)
+				self._dockScale.Scale = 0.92
+				Utility.Tween(self._restoreDock, { Position = UDim2.new(0.5, 0, 0, targetDockY) }, Utility.TweenSpring)
+				Utility.Tween(self._dockScale, { Scale = 1 }, Utility.TweenSpring)
+			end
 		else
-			self._restoreDock.Visible = false
+			if not self._watermarkEnabled then
+				self._restoreDock.Visible = false
+			end
 			self.MainFrame.Visible = true
 			self._visible = true
 			self._mainScale.Scale = 0.94
@@ -9127,7 +9329,9 @@ __modules["Layout/Window"] = function()
 			self._mainScale.Scale = 0.94
 			Utility.Tween(self._mainScale, { Scale = 1 }, Utility.TweenSpring)
 		else
-			self._restoreDock.Visible = false
+			if not self._watermarkEnabled then
+				self._restoreDock.Visible = false
+			end
 			self._minimized = false
 			self._tooltip:Hide()
 			Utility.Tween(self._mainScale, { Scale = 0.94 }, Utility.TweenExit)

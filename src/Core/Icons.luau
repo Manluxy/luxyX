@@ -419,6 +419,32 @@ local proceduralDrawers: { [string]: (parent: Frame, color: Color3, tintList: { 
 			addLine(parent, 0.74, 0.46, 0.28, 1.4, -55, color, tintList)
 			addLine(parent, 0.86, 0.54, 0.16, 1.4, 0, color, tintList)
 		end,
+
+		["signal"] = function(parent, color, tintList)
+			local bars = {
+				{ x = 0.20, h = 0.22 },
+				{ x = 0.40, h = 0.40 },
+				{ x = 0.60, h = 0.58 },
+				{ x = 0.80, h = 0.76 },
+			}
+			for _, b in ipairs(bars) do
+				local bar = Utility.Create("Frame", {
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.fromScale(b.x, 0.86),
+					Size = UDim2.new(0, 2, b.h, 0),
+					BackgroundColor3 = color,
+					Parent = parent,
+				})
+				Utility.Pill(bar)
+				table.insert(tintList, { inst = bar, prop = "BackgroundColor3" })
+			end
+		end,
+
+		["clock"] = function(parent, color, tintList)
+			addRing(parent, 0.5, 0.5, 0.80, 1.35, color, tintList)
+			addLine(parent, 0.5, 0.39, 0.26, 1.35, 90, color, tintList)
+			addLine(parent, 0.59, 0.55, 0.22, 1.35, 28, color, tintList)
+		end,
 	}
 
 -- Aliases for convenience
@@ -427,6 +453,10 @@ local aliases: { [string]: string } = {
 	home = "dashboard",
 	stats = "activity",
 	monitor = "activity",
+	ping = "signal",
+	wifi = "signal",
+	time = "clock",
+	timer = "clock",
 	party = "users",
 	people = "users",
 	member = "user",

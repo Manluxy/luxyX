@@ -345,6 +345,62 @@ Theme.Presets = {
 		Danger = Color3.fromRGB(244, 63, 94),
 		Info = Color3.fromRGB(96, 165, 250),
 	},
+
+	-- Festive Christmas: Deep winter evergreen canvas + spruce surfaces + crimson red accent + snow white highlights
+	Christmas = {
+		WindowBackground = Color3.fromRGB(10, 17, 13), -- #0A110D deep pine night
+		WindowBorder = Color3.fromRGB(36, 60, 46), -- #243C2E frosted pine border
+		SidebarBackground = Color3.fromRGB(13, 22, 17), -- #0D1611
+		TopBarBackground = Color3.fromRGB(10, 17, 13), -- #0A110D
+		TabBarBackground = Color3.fromRGB(13, 22, 17), -- #0D1611
+		TabBarBorder = Color3.fromRGB(30, 50, 39), -- #1E3227
+		TabActiveBackground = Color3.fromRGB(25, 42, 33), -- #192A21
+		TabActiveBorder = Color3.fromRGB(185, 45, 58), -- festive holly red trim
+		TabHoverBackground = Color3.fromRGB(19, 32, 25), -- #132019
+		Surface = Color3.fromRGB(17, 29, 22), -- #111D16
+		SurfaceHover = Color3.fromRGB(23, 39, 30), -- #17271E
+		SurfaceBorder = Color3.fromRGB(36, 60, 46), -- #243C2E
+		Card = Color3.fromRGB(20, 34, 26), -- #14221A
+		CardHover = Color3.fromRGB(27, 45, 35), -- #1B2D23
+		CardBorder = Color3.fromRGB(44, 72, 56), -- #2C4838
+		CardBorderHover = Color3.fromRGB(220, 56, 70), -- warm crimson hover glow
+		InsetBackground = Color3.fromRGB(12, 20, 15), -- #0C140F
+		InsetHover = Color3.fromRGB(18, 30, 23), -- #121E17
+		InsetBorder = Color3.fromRGB(32, 54, 42), -- #20362A
+		InputBackground = Color3.fromRGB(9, 15, 12), -- #090F0C
+		InputBorder = Color3.fromRGB(42, 68, 53), -- #2A4435
+		InputFocusBorder = Color3.fromRGB(239, 68, 68), -- crisp holiday red focus
+		ButtonBackground = Color3.fromRGB(220, 38, 56), -- #DC2638 festive crimson button
+		ButtonHover = Color3.fromRGB(239, 68, 82), -- #EF4452
+		ButtonActive = Color3.fromRGB(190, 28, 45), -- #BE1C2D
+		ButtonText = Color3.fromRGB(255, 252, 252), -- snow white text
+		ButtonBorder = Color3.fromRGB(248, 113, 113), -- soft candy-cane highlight
+		BadgeBackground = Color3.fromRGB(254, 242, 242), -- warm snow-white pill
+		BadgeText = Color3.fromRGB(153, 27, 42), -- deep holly red badge text
+		TextPrimary = Color3.fromRGB(248, 252, 250), -- crisp snow white
+		TextSecondary = Color3.fromRGB(167, 194, 179), -- frosted pine sage
+		TextMuted = Color3.fromRGB(110, 140, 124), -- muted winter spruce
+		Accent = Color3.fromRGB(239, 68, 68), -- #EF4444 holiday red
+		AccentHover = Color3.fromRGB(248, 113, 113), -- #F87171
+		AccentText = Color3.fromRGB(255, 255, 255),
+		ToggleOff = Color3.fromRGB(36, 58, 46), -- #243A2E
+		ToggleKnobOn = Color3.fromRGB(255, 255, 255), -- snow white knob on red track
+		ToggleKnobOff = Color3.fromRGB(167, 194, 179),
+		ToggleKnob = Color3.fromRGB(255, 252, 252),
+		TrafficRed = Color3.fromRGB(239, 68, 68),
+		TrafficYellow = Color3.fromRGB(251, 191, 36), -- warm star gold
+		TrafficGreen = Color3.fromRGB(34, 197, 94), -- evergreen
+		ChevronBackground = Color3.fromRGB(15, 26, 20),
+		ChevronBorder = Color3.fromRGB(40, 66, 52),
+		TooltipBackground = Color3.fromRGB(18, 30, 23),
+		TooltipBorder = Color3.fromRGB(58, 92, 73),
+		ScrollBar = Color3.fromRGB(54, 86, 68),
+		Divider = Color3.fromRGB(32, 54, 42),
+		Success = Color3.fromRGB(52, 211, 120), -- festive evergreen bright
+		Warning = Color3.fromRGB(251, 191, 36), -- warm Christmas gold
+		Danger = Color3.fromRGB(239, 68, 68), -- crimson red
+		Info = Color3.fromRGB(186, 230, 253), -- icy frost blue
+	},
 }
 
 -- Backwards compatibility alias
