@@ -7765,6 +7765,7 @@ __modules["Layout/Window"] = function()
 		DestroyExisting: boolean?,
 		Watermark: boolean?,
 		Resizable: boolean?,
+		MobileMode: boolean?,
 		Folder: string?,
 		Parent: Instance?,
 		OnClose: (() -> ())?,
@@ -7872,6 +7873,7 @@ __modules["Layout/Window"] = function()
 		local sidebarExpandedWidth = opts.SidebarWidth or 216
 		local showSearch = if opts.ShowSearch == nil then true else opts.ShowSearch
 		local resizable = opts.Resizable == true
+		local forcedMobileMode: boolean? = opts.MobileMode
 		local titleText = opts.Title or "luxyX"
 
 		local function getViewportSize(): Vector2
@@ -8426,13 +8428,11 @@ __modules["Layout/Window"] = function()
 			Utility.Tween(collapseSidebarBtn, { BackgroundTransparency = 0 }, Utility.TweenFast)
 			Utility.Tween(collapseSidebarStroke, { Transparency = 0 }, Utility.TweenFast)
 			collapseSidebarIcon:SetColor(Theme.Current.TextPrimary, true)
-			tooltipManager:Show(collapseSidebarBtn, "Toggle Sidebar")
 		end))
 		maid:GiveTask(collapseSidebarBtn.MouseLeave:Connect(function()
 			Utility.Tween(collapseSidebarBtn, { BackgroundTransparency = 1 }, Utility.TweenFast)
 			Utility.Tween(collapseSidebarStroke, { Transparency = 1 }, Utility.TweenFast)
 			collapseSidebarIcon:SetColor(Theme.Current.TextSecondary, true)
-			tooltipManager:Hide(collapseSidebarBtn)
 		end))
 
 		-- ========================================================================
@@ -8586,7 +8586,7 @@ __modules["Layout/Window"] = function()
 			Parent = controlsGroup,
 		})
 
-		local function createTrafficDot(name: string, themeKey: string, order: number, tipText: string): TextButton
+		local function createTrafficDot(name: string, themeKey: string, order: number): TextButton
 			local hitBtn = Utility.Create("TextButton", {
 				Name = name,
 				Size = UDim2.fromOffset(22, 22),
@@ -8609,20 +8609,18 @@ __modules["Layout/Window"] = function()
 
 			maid:GiveTask(hitBtn.MouseEnter:Connect(function()
 				Utility.Tween(dot, { Size = UDim2.fromOffset(14, 14) }, Utility.TweenFast)
-				tooltipManager:Show(hitBtn, tipText)
 			end))
 
 			maid:GiveTask(hitBtn.MouseLeave:Connect(function()
 				Utility.Tween(dot, { Size = UDim2.fromOffset(12, 12) }, Utility.TweenFast)
-				tooltipManager:Hide(hitBtn)
 			end))
 
 			return hitBtn
 		end
 
-		local closeBtn = createTrafficDot("Close", "TrafficRed", 1, "Close")
-		local minimizeBtn = createTrafficDot("Minimize", "TrafficYellow", 2, "Minimize")
-		local maximizeBtn = createTrafficDot("Maximize", "TrafficGreen", 3, "Maximize")
+		local closeBtn = createTrafficDot("Close", "TrafficRed", 1)
+		local minimizeBtn = createTrafficDot("Minimize", "TrafficYellow", 2)
+		local maximizeBtn = createTrafficDot("Maximize", "TrafficGreen", 3)
 		maximizeBtn.Visible = resizable
 
 		-- Hairline Divider below TopBar
@@ -8907,11 +8905,13 @@ __modules["Layout/Window"] = function()
 			_sidebarExpandedWidth = sidebarExpandedWidth,
 			_sidebarCollapsed = false,
 			_mobileMode = false,
+			_forcedMobileMode = forcedMobileMode,
 			_mobileDrawerOpen = false,
 			_mobileMenuBtn = mobileMenuBtn,
 			_drawerBackdrop = drawerBackdrop,
 			_topBarPadding = topBarPadding,
 			_resizable = resizable,
+			_applyResponsiveViewport = nil :: (() -> ())?,
 			_brandLayout = brandLayout,
 			_brandPadding = brandPadding,
 			_brandTextStack = brandTextStack,
@@ -9116,10 +9116,13 @@ __modules["Layout/Window"] = function()
 				)
 				mainFrame.Position = UDim2.fromScale(0.5, 0.5)
 			else
-				local fitted = computeResponsiveSize(self._desiredSize)
+				local baseDesired = if self._forcedMobileMode == true
+					then UDim2.fromOffset(math.min(520, self._desiredSize.X.Offset), math.min(420, self._desiredSize.Y.Offset))
+					else self._desiredSize
+				local fitted = computeResponsiveSize(baseDesired)
 				mainFrame.Size = fitted
 				self._savedSize = fitted
-				if compactViewport then
+				if compactViewport or self._forcedMobileMode == true then
 					mainFrame.Position = UDim2.fromScale(0.5, 0.5)
 				end
 			end
@@ -9136,7 +9139,9 @@ __modules["Layout/Window"] = function()
 			resizeBtn.Visible = self._resizable and not (isTouchOnly and compactViewport)
 
 			-- Switch seamlessly between Mobile Slide-Over Drawer and Desktop Docked Sidebar
-			local shouldMobile = isTouchOnly or mainFrame.Size.X.Offset < 640
+			local shouldMobile = if self._forcedMobileMode ~= nil
+				then self._forcedMobileMode
+				else (isTouchOnly or mainFrame.Size.X.Offset < 640)
 			if shouldMobile ~= self._mobileMode then
 				self._mobileMode = shouldMobile
 				self._mobileMenuBtn.Visible = shouldMobile
@@ -9193,19 +9198,19 @@ __modules["Layout/Window"] = function()
 			end
 			applyResponsiveViewport()
 		end
+		self._applyResponsiveViewport = applyResponsiveViewport
 		maid:GiveTask(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCameraViewport))
 		bindCameraViewport()
 
 		-- Window controls
 		maid:GiveTask(closeBtn.MouseButton1Click:Connect(function()
-			tooltipManager:Hide(closeBtn)
 			if self.OnClose then
 				Utility.SafeCall(self.OnClose)
 			end
 			if self.CloseBehavior == "Destroy" then
 				self:Destroy()
-			elseif isTouchOnly then
-				-- On mobile (no hardware ToggleKey), minimize to floating Restore Dock so user can always reopen
+			elseif isTouchOnly or self._mobileMode then
+				-- On mobile (or MobileMode preview), minimize to floating HUD pill so user can always tap to reopen
 				self:SetMinimized(true)
 			else
 				self:SetVisible(false)
@@ -9220,12 +9225,10 @@ __modules["Layout/Window"] = function()
 		end))
 
 		maid:GiveTask(minimizeBtn.MouseButton1Click:Connect(function()
-			tooltipManager:Hide(minimizeBtn)
 			self:SetMinimized(true)
 		end))
 
 		maid:GiveTask(maximizeBtn.MouseButton1Click:Connect(function()
-			tooltipManager:Hide(maximizeBtn)
 			self:SetMaximized(not self._maximized)
 		end))
 
@@ -9419,6 +9422,13 @@ __modules["Layout/Window"] = function()
 		self.TabChanged:Fire(target)
 		if self._mobileMode and self._mobileDrawerOpen then
 			self:SetMobileDrawerOpen(false)
+		end
+	end
+
+	function Window:SetMobileMode(enabled: boolean?)
+		self._forcedMobileMode = enabled
+		if self._applyResponsiveViewport then
+			self._applyResponsiveViewport()
 		end
 	end
 

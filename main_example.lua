@@ -420,6 +420,15 @@ AppearanceSection:AddToggle({
 })
 
 AppearanceSection:AddToggle({
+	Title = "Mobile Menu Layout",
+	Description = "Switch to compact mobile size with slide-over drawer menu",
+	Default = false,
+	Callback = function(enabled)
+		Window:SetMobileMode(enabled)
+	end,
+})
+
+AppearanceSection:AddToggle({
 	Title = "Compact Sidebar Rail",
 	Description = "Collapse sidebar into icon-only navigation",
 	Default = false,
