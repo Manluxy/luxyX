@@ -1,8 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Button.luau
-	v2.0 High-contrast pure white (#FFFFFF) primary action button with #0A0A0A text,
-	plus Secondary, Danger, and Ghost variants, optional leading icon, and caption.
+	v3.0 High-contrast pure white (#FFFFFF) primary action button with #0A0A0A text,
+	Secondary, Danger, and Ghost variants, leading icon, caption, and tactile scale feedback.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -25,6 +25,7 @@ local Button = {}
 Button.__index = Button
 
 function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local rawVariant = opts.Variant or "Primary"
 	local variant = if rawVariant == "Default" then "Primary" else rawVariant
@@ -42,7 +43,7 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 6),
+		Padding = UDim.new(0, 5),
 		Parent = wrapper,
 	})
 
@@ -50,7 +51,7 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 		if variant == "Secondary" then
 			return {
 				bg = palette.InsetBackground,
-				hover = palette.SurfaceHover,
+				hover = palette.InsetHover,
 				press = palette.WindowBackground,
 				border = palette.CardBorder,
 				hoverBorder = palette.CardBorderHover,
@@ -96,17 +97,30 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 
 	local colors = resolveColors(Theme.Current)
 
-	local btn = Utility.Create("TextButton", {
-		Name = "Button",
-		Size = UDim2.new(1, 0, 0, 38),
-		BackgroundColor3 = colors.bg,
-		BackgroundTransparency = colors.bgTrans,
-		Text = "",
+	local btnHolder = Utility.Create("Frame", {
+		Name = "ButtonHolder",
+		Size = UDim2.new(1, 0, 0, M.ButtonHeight),
+		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		Parent = wrapper,
 	})
-	Utility.Corner(btn, 9)
+
+	local btn = Utility.Create("TextButton", {
+		Name = "Button",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = colors.bg,
+		BackgroundTransparency = colors.bgTrans,
+		Text = "",
+		Parent = btnHolder,
+	})
+	Utility.Corner(btn, M.RadiusControl)
 	local stroke = Utility.Stroke(btn, colors.border, 1, colors.strokeTrans)
+	local btnScale = Utility.Create("UIScale", {
+		Scale = 1,
+		Parent = btn,
+	})
 
 	local inner = Utility.Create("Frame", {
 		Name = "Inner",
@@ -215,6 +229,7 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 			return
 		end
 		local c = resolveColors(Theme.Current)
+		Utility.Tween(btnScale, { Scale = 1 }, Utility.TweenFast)
 		Utility.Tween(btn, {
 			BackgroundColor3 = c.bg,
 			BackgroundTransparency = c.bgTrans,
@@ -237,6 +252,7 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 		end
 		local c = resolveColors(Theme.Current)
 		Utility.Tween(btn, { BackgroundColor3 = c.press }, Utility.TweenFast)
+		Utility.Tween(btnScale, { Scale = 0.985 }, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(btn.MouseButton1Up:Connect(function()
@@ -245,6 +261,7 @@ function Button.new(parent: Instance, options: ButtonOptions, ctx: any, layoutOr
 		end
 		local c = resolveColors(Theme.Current)
 		Utility.Tween(btn, { BackgroundColor3 = c.hover }, Utility.TweenFast)
+		Utility.Tween(btnScale, { Scale = 1 }, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(btn.MouseButton1Click:Connect(function()

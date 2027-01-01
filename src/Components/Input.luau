@@ -1,7 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Input.luau
-	v2.0 Recessed #0E0E0E row with deep #0A0A0A input box and crisp #FFFFFF focus ring.
+	v3.0 Unified #111111 recessed row with crisp #0A0A0A text field, #FFFFFF focus ring,
+	smooth hover feedback, and responsive vertical stacking on narrow screens.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -24,21 +25,27 @@ local Input = {}
 Input.__index = Input
 
 function Input.new(parent: Instance, options: InputOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 
 	local card = Utility.Create("Frame", {
 		Name = "Input_" .. (opts.Title or "Input"),
-		Size = UDim2.new(1, 0, 0, 42),
-		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, M.RowHeight),
 		LayoutOrder = layoutOrder,
+		ThemeBind = {
+			BackgroundColor3 = "InsetBackground",
+		},
 		Parent = parent,
 	})
-	Utility.Padding(card, 0, 0, 0, 2)
+	Utility.Corner(card, M.RadiusControl)
+	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
+	Utility.Padding(card, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	-- Left label + optional (?) badge
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(0.44, -6, 1, 0),
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.new(0.44, -4, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
@@ -68,37 +75,28 @@ function Input.new(parent: Instance, options: InputOptions, ctx: any, layoutOrde
 	})
 
 	local titleConstraint = Utility.Create("UISizeConstraint", {
-		MaxSize = Vector2.new(140, 46),
+		MaxSize = Vector2.new(160, 24),
 		Parent = titleLabel,
 	})
 
 	local hasTip = opts.Tooltip ~= nil and opts.Tooltip ~= ""
-	local function updateTitleMax()
-		local avail = leftGroup.AbsoluteSize.X - (if hasTip then 24 else 4)
-		if avail > 32 then
-			titleConstraint.MaxSize = Vector2.new(avail, 46)
-		end
-	end
-	ctx.Maid:GiveTask(leftGroup:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateTitleMax))
-	task.defer(updateTitleMax)
-
 	if hasTip then
 		ctx.Tooltip:AttachHelpBadge(leftGroup, opts.Tooltip :: string, 2)
 	end
 
-	-- Right inner #0A0A0A TextBox with crisp white focus ring
+	-- Right inner #0A0A0A TextBox with crisp white focus ring (non-overlapping 52% width)
 	local boxFrame = Utility.Create("Frame", {
 		Name = "InputBox",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.new(0.58, 0, 0, 34),
+		Size = UDim2.new(0.52, 0, 0, 28),
 		ClipsDescendants = true,
 		ThemeBind = {
 			BackgroundColor3 = "InputBackground",
 		},
 		Parent = card,
 	})
-	Utility.Corner(boxFrame, 7)
+	Utility.Corner(boxFrame, M.RadiusSmall)
 	local boxStroke = Utility.Stroke(boxFrame, "InputBorder", 1)
 	Utility.Padding(boxFrame, 0, 10, 0, 10)
 
@@ -119,6 +117,53 @@ function Input.new(parent: Instance, options: InputOptions, ctx: any, layoutOrde
 		Parent = boxFrame,
 	})
 
+	local stacked: boolean? = nil
+	local function updateLayout()
+		local w = card.AbsoluteSize.X
+		if w <= 0 then
+			return
+		end
+		local shouldStack = w < 290
+		if stacked ~= shouldStack then
+			stacked = shouldStack
+			if shouldStack then
+				card.Size = UDim2.new(1, 0, 0, 68)
+				leftGroup.Position = UDim2.fromOffset(0, 6)
+				leftGroup.Size = UDim2.new(1, 0, 0, 20)
+				boxFrame.AnchorPoint = Vector2.new(0, 1)
+				boxFrame.Position = UDim2.new(0, 0, 1, -8)
+				boxFrame.Size = UDim2.new(1, 0, 0, 28)
+			else
+				card.Size = UDim2.new(1, 0, 0, M.RowHeight)
+				leftGroup.Position = UDim2.fromOffset(0, 0)
+				leftGroup.Size = UDim2.new(0.44, -4, 1, 0)
+				boxFrame.AnchorPoint = Vector2.new(1, 0.5)
+				boxFrame.Position = UDim2.new(1, 0, 0.5, 0)
+				boxFrame.Size = UDim2.new(0.52, 0, 0, 28)
+			end
+		end
+		local avail = leftGroup.AbsoluteSize.X - (if hasTip then 24 else 4)
+		if avail > 32 then
+			titleConstraint.MaxSize = Vector2.new(avail, 24)
+		end
+	end
+	ctx.Maid:GiveTask(card:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateLayout))
+	task.defer(updateLayout)
+
+	local focused = false
+	ctx.Maid:GiveTask(card.MouseEnter:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
+		if not focused then
+			Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+		end
+	end))
+	ctx.Maid:GiveTask(card.MouseLeave:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
+		if not focused then
+			Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
+		end
+	end))
+
 	local self = setmetatable({
 		Type = "Input",
 		Value = opts.Default or "",
@@ -131,11 +176,15 @@ function Input.new(parent: Instance, options: InputOptions, ctx: any, layoutOrde
 	}, Input)
 
 	ctx.Maid:GiveTask(textBox.Focused:Connect(function()
+		focused = true
 		Utility.Tween(boxStroke, { Color = Theme.Current.InputFocusBorder }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(textBox.FocusLost:Connect(function(enterPressed: boolean)
+		focused = false
 		Utility.Tween(boxStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
 		local val = textBox.Text
 		if self._numeric then
 			val = val:gsub("[^%d%.%-]", "")

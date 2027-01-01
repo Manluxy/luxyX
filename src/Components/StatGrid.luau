@@ -1,8 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/StatGrid.luau
-	v2.0 Recessed #0E0E0E metric cards inside #171717 sections with crisp micro-labels,
-	bold telemetry values, live indicator dot, and smooth hover borders.
+	v3.0 Responsive #111111 recessed KPI metric grid inside #171717 sections.
+	Automatically reflows columns on tablet/mobile widths so tiles never squish.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -30,9 +30,9 @@ StatGrid.__index = StatGrid
 function StatGrid.new(parent: Instance, options: StatGridOptions, ctx: any, layoutOrder: number)
 	local opts = options or {}
 	local cardsSpec = opts.Cards or {}
-	local columns = opts.Columns or math.clamp(#cardsSpec, 1, 4)
-	local cardHeight = opts.CardHeight or 84
-	local gap = opts.Gap or 10
+	local baseColumns = opts.Columns or math.clamp(#cardsSpec, 1, 4)
+	local cardHeight = opts.CardHeight or 76
+	local gap = opts.Gap or 8
 
 	local container = Utility.Create("Frame", {
 		Name = "StatGrid",
@@ -52,7 +52,8 @@ function StatGrid.new(parent: Instance, options: StatGridOptions, ctx: any, layo
 
 	local self = setmetatable({
 		_container = container,
-		_columns = columns,
+		_baseColumns = baseColumns,
+		_columns = baseColumns,
 		_cardHeight = cardHeight,
 		_gap = gap,
 		_ctx = ctx,
@@ -73,11 +74,30 @@ function StatGrid.new(parent: Instance, options: StatGridOptions, ctx: any, layo
 		self:AddCard(spec)
 	end
 
+	-- Responsive column reflow (e.g. 4-col desktop -> 2x2 on narrow mobile screens)
+	local function updateResponsiveGrid()
+		local w = container.AbsoluteSize.X
+		if w <= 0 then
+			return
+		end
+		local targetCols = self._baseColumns
+		if w < 260 then
+			targetCols = 1
+		elseif w < 480 and targetCols > 2 then
+			targetCols = 2
+		end
+		if targetCols ~= self._columns then
+			self._columns = targetCols
+			self:_reflowCards()
+		end
+	end
+	ctx.Maid:GiveTask(container:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateResponsiveGrid))
+	task.defer(updateResponsiveGrid)
+
 	return self
 end
 
-function StatGrid:_ensureRow(index: number): Frame
-	local rowIndex = math.ceil(index / self._columns)
+function StatGrid:_ensureRow(rowIndex: number): Frame
 	local existing = self._rows[rowIndex]
 	if existing then
 		return existing
@@ -103,10 +123,34 @@ function StatGrid:_ensureRow(index: number): Frame
 	return row
 end
 
+function StatGrid:_reflowCards()
+	local cols = math.max(1, self._columns)
+	local scaleW = 1 / cols
+	local offsetW = -math.ceil((self._gap * (cols - 1)) / cols)
+	local neededRows = math.max(1, math.ceil(#self._cardOrder / cols))
+
+	for idx, id in ipairs(self._cardOrder) do
+		local entry = self._cards[id]
+		if entry then
+			local rowIndex = math.ceil(idx / cols)
+			local row = self:_ensureRow(rowIndex)
+			entry.frame.Size = UDim2.new(scaleW, offsetW, 1, 0)
+			entry.frame.LayoutOrder = ((idx - 1) % cols) + 1
+			entry.frame.Parent = row
+		end
+	end
+
+	for rIdx, row in pairs(self._rows) do
+		row.Visible = rIdx <= neededRows
+	end
+end
+
 function StatGrid:AddCard(spec: StatCardSpec)
+	local M = Theme.Metrics
 	local index = #self._cardOrder + 1
 	local id = spec.Id or spec.Title or ("Card_" .. tostring(index))
-	local row = self:_ensureRow(index)
+	local rowIndex = math.ceil(index / self._columns)
+	local row = self:_ensureRow(rowIndex)
 
 	local scaleW = 1 / self._columns
 	local offsetW = -math.ceil((self._gap * (self._columns - 1)) / self._columns)
@@ -120,9 +164,9 @@ function StatGrid:AddCard(spec: StatCardSpec)
 		},
 		Parent = row,
 	})
-	Utility.Corner(card, 10)
+	Utility.Corner(card, M.RadiusControl)
 	local stroke = Utility.Stroke(card, "InsetBorder", 1)
-	Utility.Padding(card, 12, 13, 12, 13)
+	Utility.Padding(card, 11, 12, 11, 12)
 
 	pcall(function()
 		local flex = Instance.new("UIFlexItem")
@@ -132,16 +176,16 @@ function StatGrid:AddCard(spec: StatCardSpec)
 
 	local titleLabel = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, -12, 0, 16),
+		Size = UDim2.new(1, -14, 0, 14),
 		Position = UDim2.fromOffset(0, 0),
 		BackgroundTransparency = 1,
-		Text = spec.Title or id,
-		TextSize = 11,
+		Text = string.upper(spec.Title or id),
+		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Medium,
+		FontFace = Theme.Fonts.Bold,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = card,
 	})
@@ -150,7 +194,7 @@ function StatGrid:AddCard(spec: StatCardSpec)
 	local dot = Utility.Create("Frame", {
 		Name = "Dot",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 0, 0, 4),
+		Position = UDim2.new(1, 0, 0, 3),
 		Size = UDim2.fromOffset(6, 6),
 		BackgroundColor3 = spec.ValueColor or Theme.Current.CardBorder,
 		Visible = spec.ValueColor ~= nil,
@@ -169,7 +213,7 @@ function StatGrid:AddCard(spec: StatCardSpec)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Bottom,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Bold,
+		FontFace = Theme.Fonts.ExtraBold,
 		TextColor3 = spec.ValueColor or Theme.Current.TextPrimary,
 		Parent = card,
 	})
@@ -223,7 +267,7 @@ end
 function StatGrid:SetTitle(id: string, title: string)
 	local card = self._cards[id]
 	if card then
-		card.titleLabel.Text = title
+		card.titleLabel.Text = string.upper(title)
 	end
 end
 

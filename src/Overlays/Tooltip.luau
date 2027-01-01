@@ -46,9 +46,9 @@ function Tooltip.new(screenGui: ScreenGui, maid: any): TooltipManager
 		},
 		Parent = layer,
 	})
-	Utility.Corner(box, 8)
+	Utility.Corner(box, Theme.Metrics.RadiusControl)
 	local stroke = Utility.Stroke(box, "TooltipBorder", 1, 1)
-	Utility.Padding(box, 8, 10, 8, 10)
+	Utility.Padding(box, 7, 10, 7, 10)
 
 	local label = Utility.Create("TextLabel", {
 		Name = "Text",

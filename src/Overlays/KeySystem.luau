@@ -281,7 +281,7 @@ function KeySystem.Show(
 		},
 		Parent = overlay,
 	})
-	Utility.Corner(modal, 18)
+	Utility.Corner(modal, Theme.Metrics.RadiusWindow)
 	Utility.Stroke(modal, "WindowBorder", 1)
 
 	-- Subtle top accent shimmer hairline
@@ -623,7 +623,7 @@ function KeySystem.Show(
 		},
 		Parent = inputGroup,
 	})
-	Utility.Corner(inputBoxWrap, 10)
+	Utility.Corner(inputBoxWrap, Theme.Metrics.RadiusControl)
 	local inputStroke = Utility.Stroke(inputBoxWrap, "InputBorder", 1)
 	Utility.Padding(inputBoxWrap, 0, 10, 0, 12)
 
@@ -738,7 +738,7 @@ function KeySystem.Show(
 			},
 			Parent = actionsRow,
 		})
-		Utility.Corner(getKeyBtn :: TextButton, 10)
+		Utility.Corner(getKeyBtn :: TextButton, Theme.Metrics.RadiusControl)
 		local getKeyStroke = Utility.Stroke(getKeyBtn :: TextButton, "CardBorder", 1)
 
 		local gkContent = Utility.Create("Frame", {
@@ -804,7 +804,7 @@ function KeySystem.Show(
 		},
 		Parent = actionsRow,
 	})
-	Utility.Corner(verifyBtn, 10)
+	Utility.Corner(verifyBtn, Theme.Metrics.RadiusControl)
 
 	local verifyContent = Utility.Create("Frame", {
 		Size = UDim2.fromScale(1, 1),

@@ -23,7 +23,7 @@ local KeySystem = require(ROOT.Overlays.KeySystem)
 local Window = require(ROOT.Layout.Window)
 
 local luxyX = {}
-luxyX.Version = "2.0.0"
+luxyX.Version = "3.0.0"
 luxyX.Flags = {} :: { [string]: any }
 luxyX.Theme = Theme
 luxyX.Icons = Icons

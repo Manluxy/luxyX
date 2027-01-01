@@ -48,9 +48,9 @@ export type WindowOptions = {
 	KeySystem: KeySystem.KeySystemOptions?,
 }
 
-local TOPBAR_HEIGHT = 56
-local FOOTER_HEIGHT = 46
-local SIDEBAR_COLLAPSED_WIDTH = 62
+local TOPBAR_HEIGHT = 48
+local FOOTER_HEIGHT = 52
+local SIDEBAR_COLLAPSED_WIDTH = 60
 local DEFAULT_LOGO_ASSET = "rbxassetid://126529369233577"
 
 local function formatDockTime(seconds: number): string
@@ -146,7 +146,7 @@ function Window.new(options: WindowOptions, library: any)
 	local defaultSize = opts.Size or UDim2.fromOffset(920, 620)
 	local minSize = opts.MinSize or Vector2.new(660, 440)
 	local maxSize = opts.MaxSize or Vector2.new(1460, 960)
-	local sidebarExpandedWidth = opts.SidebarWidth or 216
+	local sidebarExpandedWidth = opts.SidebarWidth or 224
 	local showSearch = if opts.ShowSearch == nil then true else opts.ShowSearch
 	local resizable = opts.Resizable == true
 	local forcedMobileMode: boolean? = opts.MobileMode
@@ -192,7 +192,7 @@ function Window.new(options: WindowOptions, library: any)
 		},
 		Parent = screenGui,
 	})
-	Utility.Corner(mainFrame, 14)
+	Utility.Corner(mainFrame, 16)
 
 	local mainScale = Utility.Create("UIScale", {
 		Name = "WindowScale",
@@ -208,7 +208,7 @@ function Window.new(options: WindowOptions, library: any)
 		ZIndex = 50,
 		Parent = mainFrame,
 	})
-	Utility.Corner(borderOverlay, 14)
+	Utility.Corner(borderOverlay, 16)
 	Utility.Stroke(borderOverlay, "WindowBorder", 1)
 
 	-- Subtle festive snowfall overlay (active only when the "Christmas" theme is selected)
@@ -281,14 +281,14 @@ function Window.new(options: WindowOptions, library: any)
 		},
 		Parent = mainFrame,
 	})
-	Utility.Corner(sidebar, 14)
+	Utility.Corner(sidebar, 16)
 
 	-- Squares off only the inner right edge of the rounded Sidebar so it meets Workspace flush
 	Utility.Create("Frame", {
 		Name = "RightEdgeMask",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0, 14, 1, 0),
+		Size = UDim2.new(0, 16, 1, 0),
 		ZIndex = 0,
 		ThemeBind = {
 			BackgroundColor3 = "SidebarBackground",
@@ -436,20 +436,8 @@ function Window.new(options: WindowOptions, library: any)
 		Parent = brandTextStack,
 	})
 
-	-- Hairline below Sidebar Header
-	Utility.Create("Frame", {
-		Name = "BrandDivider",
-		Position = UDim2.fromOffset(0, TOPBAR_HEIGHT),
-		Size = UDim2.new(1, -1, 0, 1),
-		ZIndex = 2,
-		ThemeBind = {
-			BackgroundColor3 = "Divider",
-		},
-		Parent = sidebar,
-	})
-
-	-- Live Search Box inside Sidebar
-	local searchTopOffset = TOPBAR_HEIGHT + 1
+	-- Live Search Box inside Sidebar (flows seamlessly under Brand Header)
+	local searchTopOffset = TOPBAR_HEIGHT + 2
 	local searchSectionHeight = if showSearch then 44 else 0
 	local searchContainer: Frame? = nil
 	local searchInput: TextBox? = nil
@@ -463,7 +451,7 @@ function Window.new(options: WindowOptions, library: any)
 			ZIndex = 2,
 			Parent = sidebar,
 		})
-		Utility.Padding(searchContainer :: Frame, 8, 10, 4, 10)
+		Utility.Padding(searchContainer :: Frame, 4, 12, 6, 12)
 
 		local searchBoxFrame = Utility.Create("Frame", {
 			Name = "SearchBox",
@@ -475,7 +463,7 @@ function Window.new(options: WindowOptions, library: any)
 		})
 		Utility.Corner(searchBoxFrame, 8)
 		local searchStroke = Utility.Stroke(searchBoxFrame, "InputBorder", 1)
-		Utility.Padding(searchBoxFrame, 0, 8, 0, 9)
+		Utility.Padding(searchBoxFrame, 0, 8, 0, 10)
 
 		local searchIcon = Icons.Create("search", 12, Theme.Current.TextMuted, searchBoxFrame)
 		searchIcon.Container.AnchorPoint = Vector2.new(0, 0.5)
@@ -603,10 +591,10 @@ function Window.new(options: WindowOptions, library: any)
 
 	local localPlayer = Players.LocalPlayer
 
-	-- Circular Roblox Avatar with corner online indicator
+	-- Circular Roblox Avatar with corner online indicator + 2-line player identity
 	local avatarWrap = Utility.Create("Frame", {
 		Name = "AvatarWrap",
-		Size = UDim2.fromOffset(26, 26),
+		Size = UDim2.fromOffset(28, 28),
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		Parent = footerLeft,
@@ -665,21 +653,52 @@ function Window.new(options: WindowOptions, library: any)
 	Utility.Pill(statusDot)
 	Utility.Stroke(statusDot, "SidebarBackground", 1.8)
 
+	local footerIdentity = Utility.Create("Frame", {
+		Name = "FooterIdentity",
+		Size = UDim2.new(1, -38, 1, 0),
+		BackgroundTransparency = 1,
+		LayoutOrder = 2,
+		Parent = footerLeft,
+	})
+	Utility.Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Vertical,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 1),
+		Parent = footerIdentity,
+	})
+
 	local defaultFooter = opts.FooterText or (if localPlayer then localPlayer.DisplayName else "Online")
 	local footerLabel = Utility.Create("TextLabel", {
 		Name = "FooterText",
-		Size = UDim2.new(1, -34, 1, 0),
+		Size = UDim2.new(1, 0, 0, 15),
 		BackgroundTransparency = 1,
 		Text = defaultFooter,
 		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.SemiBold,
-		LayoutOrder = 2,
+		FontFace = Theme.Fonts.Bold,
+		LayoutOrder = 1,
 		ThemeBind = {
 			TextColor3 = "TextPrimary",
 		},
-		Parent = footerLeft,
+		Parent = footerIdentity,
+	})
+
+	Utility.Create("TextLabel", {
+		Name = "FooterSub",
+		Size = UDim2.new(1, 0, 0, 12),
+		BackgroundTransparency = 1,
+		Text = if localPlayer then ("@" .. localPlayer.Name) else "Connected",
+		TextSize = 10,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		FontFace = Theme.Fonts.Regular,
+		LayoutOrder = 2,
+		ThemeBind = {
+			TextColor3 = "TextMuted",
+		},
+		Parent = footerIdentity,
 	})
 
 	local collapseSidebarBtn = Utility.Create("TextButton", {
@@ -910,11 +929,11 @@ function Window.new(options: WindowOptions, library: any)
 		Parent = workspaceArea,
 	})
 
-	-- Tab Content Viewport
+	-- Tab Content Viewport (flush full-height below TopBar hairline)
 	local contentHolder = Utility.Create("Frame", {
 		Name = "ContentHolder",
 		Position = UDim2.fromOffset(0, TOPBAR_HEIGHT + 1),
-		Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 7)),
+		Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 1)),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		Parent = workspaceArea,
@@ -1606,13 +1625,14 @@ function Window:_applySearch(query: string)
 end
 
 function Window:AddTab(options: Tab.TabOptions)
-	-- Insert sleek category heading when specified
+	-- Insert sleek category heading with crisp top spacing separating navigation groups
 	if options.Category and options.Category ~= "" and options.Category ~= self._lastCategory then
+		local isFirstCategory = self._lastCategory == nil
 		self._lastCategory = options.Category
 		self._navOrder += 1
 		local catLbl = Utility.Create("TextLabel", {
 			Name = "Category_" .. options.Category,
-			Size = UDim2.new(1, 0, 0, 18),
+			Size = UDim2.new(1, 0, 0, if isFirstCategory then 20 else 28),
 			BackgroundTransparency = 1,
 			Text = string.upper(options.Category),
 			TextSize = 10,
@@ -1626,12 +1646,17 @@ function Window:AddTab(options: Tab.TabOptions)
 			},
 			Parent = self._navScroll,
 		})
-		Utility.Padding(catLbl, 3, 8, 1, 10)
+		Utility.Padding(catLbl, if isFirstCategory then 2 else 10, 8, 2, 10)
 		table.insert(self._categoryLabels, catLbl)
 	end
 
+	local tabOpts = table.clone(options)
+	if tabOpts.MaxWidth == nil and self._tabMaxWidth ~= nil then
+		tabOpts.MaxWidth = self._tabMaxWidth
+	end
+
 	self._navOrder += 1
-	local newTab = Tab.new(self._navScroll, self._contentHolder, options, self._ctx, self._navOrder, function(selected)
+	local newTab = Tab.new(self._navScroll, self._contentHolder, tabOpts, self._ctx, self._navOrder, function(selected)
 		self:SelectTab(selected)
 	end)
 	if self._sidebarCollapsed then

@@ -1,8 +1,9 @@
 --!strict
 --[[
 	luxyX - Layout/Section.luau
-	v2.0 Elevated #171717 card section container with icon badge, hairline divider,
-	smooth collapse/expand animation, live search filtering, and component factories.
+	v3.0 Elevated #171717 surface group card aligned to the 4px/8px design system.
+	Features integrated icon header, whisper-thin divider, smooth collapse/expand,
+	live search filtering, and unified component factories.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -35,10 +36,12 @@ local Section = {}
 Section.__index = Section
 
 function Section.new(parent: Instance, options: SectionOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local collapsible = if options.Collapsible == nil then true else options.Collapsible
 	local startCollapsed = if collapsible and options.Collapsed then true else false
+	local hasDesc = options.Description ~= nil and options.Description ~= ""
 
-	-- Elevated #171717 card surface sitting on #0A0A0A window canvas
+	-- Elevated #171717 card surface sitting on #0A0A0A workspace canvas
 	local root = Utility.Create("Frame", {
 		Name = "Section_" .. (options.Title or "Section"),
 		Size = UDim2.new(1, 0, 0, 0),
@@ -49,8 +52,8 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		},
 		Parent = parent,
 	})
-	Utility.Corner(root, 12)
-	Utility.Stroke(root, "SurfaceBorder", 1)
+	Utility.Corner(root, M.RadiusCard)
+	local rootStroke = Utility.Stroke(root, "SurfaceBorder", 1)
 
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -59,20 +62,20 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		Parent = root,
 	})
 
-	-- Section Header Row
+	-- Integrated Section Header Row
 	local headerBtn = Utility.Create("TextButton", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 46),
+		Size = UDim2.new(1, 0, 0, if hasDesc then 50 else 44),
 		BackgroundTransparency = 1,
 		Text = "",
 		LayoutOrder = 1,
 		Parent = root,
 	})
-	Utility.Padding(headerBtn, 0, 14, 0, 14)
+	Utility.Padding(headerBtn, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(1, -34, 1, 0),
+		Size = UDim2.new(1, if collapsible then -32 else 0, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = headerBtn,
 	})
@@ -96,17 +99,17 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 			},
 			Parent = leftGroup,
 		})
-		Utility.Corner(iconBadge, 7)
+		Utility.Corner(iconBadge, M.RadiusSmall)
 		Utility.Stroke(iconBadge, "InsetBorder", 1)
 
-		sectionIcon = Icons.Create(options.Icon, 14, Theme.Current.TextPrimary, iconBadge)
+		sectionIcon = Icons.Create(options.Icon, 13, Theme.Current.TextPrimary, iconBadge)
 		sectionIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
 		sectionIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
 	end
 
 	local titleStack = Utility.Create("Frame", {
 		Name = "TitleStack",
-		Size = UDim2.new(1, if options.Icon then -38 else 0, 1, 0),
+		Size = UDim2.new(1, if options.Icon then -36 else 0, 1, 0),
 		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 		Parent = leftGroup,
@@ -115,13 +118,13 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		FillDirection = Enum.FillDirection.Vertical,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 1),
+		Padding = UDim.new(0, 2),
 		Parent = titleStack,
 	})
 
 	local titleLabel = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 17),
+		Size = UDim2.new(1, 0, 0, 16),
 		BackgroundTransparency = 1,
 		Text = options.Title or "Section",
 		TextSize = 13,
@@ -135,12 +138,12 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		Parent = titleStack,
 	})
 
-	if options.Description and options.Description ~= "" then
+	if hasDesc then
 		Utility.Create("TextLabel", {
 			Name = "Description",
 			Size = UDim2.new(1, 0, 0, 13),
 			BackgroundTransparency = 1,
-			Text = options.Description,
+			Text = options.Description :: string,
 			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
@@ -168,7 +171,7 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 			},
 			Parent = headerBtn,
 		})
-		Utility.Corner(chevronBtn :: Frame, 6)
+		Utility.Corner(chevronBtn :: Frame, M.RadiusSmall)
 		chevronStroke = Utility.Stroke(chevronBtn :: Frame, "ChevronBorder", 1)
 
 		chevronIcon = Icons.Create("chevron-down", 10, Theme.Current.TextSecondary, chevronBtn)
@@ -179,7 +182,7 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		end
 	end
 
-	-- Hairline Divider separating Header and Body
+	-- Whisper-thin Hairline Divider separating Header and Body
 	local headerDivider = Utility.Create("Frame", {
 		Name = "HeaderDivider",
 		Size = UDim2.new(1, 0, 0, 1),
@@ -210,18 +213,19 @@ function Section.new(parent: Instance, options: SectionOptions, ctx: any, layout
 		BackgroundTransparency = 1,
 		Parent = bodyClip,
 	})
-	Utility.Padding(itemsContainer, 12, 14, 14, 14)
+	Utility.Padding(itemsContainer, M.SpaceMD, M.SpaceMD, M.SpaceMD, M.SpaceMD)
 
 	local itemsLayout = Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 10),
+		Padding = UDim.new(0, M.SpaceSM),
 		Parent = itemsContainer,
 	})
 
 	local self = setmetatable({
 		Title = options.Title or "Section",
 		_root = root,
+		_rootStroke = rootStroke,
 		_titleLabel = titleLabel,
 		_sectionIcon = sectionIcon,
 		_chevronBtn = chevronBtn,
@@ -365,7 +369,7 @@ function Section:SetCollapsed(collapsed: boolean, instant: boolean?)
 	end
 
 	if collapsed then
-		local currentHeight = math.max(self._itemsContainer.AbsoluteSize.Y, self._itemsLayout.AbsoluteContentSize.Y + 26)
+		local currentHeight = math.max(self._itemsContainer.AbsoluteSize.Y, self._itemsLayout.AbsoluteContentSize.Y + 24)
 		self._bodyClip.AutomaticSize = Enum.AutomaticSize.None
 		self._bodyClip.Size = UDim2.new(1, 0, 0, currentHeight)
 		self._bodyClip.ClipsDescendants = true
@@ -383,7 +387,7 @@ function Section:SetCollapsed(collapsed: boolean, instant: boolean?)
 		self._bodyClip.ClipsDescendants = true
 		self._bodyClip.AutomaticSize = Enum.AutomaticSize.None
 
-		local targetHeight = math.max(self._itemsContainer.AbsoluteSize.Y, self._itemsLayout.AbsoluteContentSize.Y + 26)
+		local targetHeight = math.max(self._itemsContainer.AbsoluteSize.Y, self._itemsLayout.AbsoluteContentSize.Y + 24)
 		local t = Utility.Tween(self._bodyClip, { Size = UDim2.new(1, 0, 0, targetHeight) }, Utility.TweenSmooth)
 		t.Completed:Connect(function()
 			if self._animToken == token and not self._collapsed then

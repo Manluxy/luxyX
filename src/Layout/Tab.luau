@@ -1,8 +1,9 @@
 --!strict
 --[[
 	luxyX - Layout/Tab.luau
-	v2.0 Sidebar navigation tab + spacious #0A0A0A workspace page with smooth
-	active indicator bar, compact rail mode support, live search, and split-row layout.
+	v3.0 Sidebar navigation item + structured responsive Bento workspace canvas.
+	Aligned strictly to the 4px/8px grid system with crisp active indicator rail,
+	compact page header, responsive 2-column to 1-column grid reflow, and search.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -33,12 +34,13 @@ function Tab.new(
 	order: number,
 	onSelect: (tabObj: any) -> ()
 )
+	local M = Theme.Metrics
 	local title = options.Title or ("Tab " .. tostring(order))
 
-	-- Sidebar Navigation Row Button
+	-- Sidebar Navigation Item (34px touch-friendly height, 8px radius)
 	local button = Utility.Create("TextButton", {
 		Name = "Tab_" .. title,
-		Size = UDim2.new(1, 0, 0, 30),
+		Size = UDim2.new(1, 0, 0, 34),
 		BackgroundTransparency = 1,
 		Text = "",
 		ClipsDescendants = true,
@@ -48,10 +50,10 @@ function Tab.new(
 		},
 		Parent = navListParent,
 	})
-	Utility.Corner(button, 8)
+	Utility.Corner(button, M.RadiusControl)
 	local buttonStroke = Utility.Stroke(button, "TabActiveBorder", 1, 1)
 
-	-- Pure crisp left indicator pill (visible when active)
+	-- Crisp vertical accent rail indicator on the left edge when active
 	local activePill = Utility.Create("Frame", {
 		Name = "ActiveIndicator",
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -88,9 +90,12 @@ function Tab.new(
 		tabIcon.Container.LayoutOrder = 1
 	end
 
+	local hasBadge = options.Badge ~= nil and options.Badge ~= ""
+	local labelRightReserve = (if options.Icon then 26 else 0) + (if hasBadge then 36 else 0)
+
 	local buttonLabel = Utility.Create("TextLabel", {
 		Name = "Label",
-		Size = UDim2.new(1, if options.Icon then -28 else 0, 1, 0),
+		Size = UDim2.new(1, -labelRightReserve, 1, 0),
 		BackgroundTransparency = 1,
 		Text = title,
 		TextSize = 13,
@@ -102,9 +107,10 @@ function Tab.new(
 		Parent = btnContent,
 	})
 
-	-- Optional subtle right micro-badge on sidebar tab
+	-- Optional right micro-badge on sidebar tab
 	local badgePill: Frame? = nil
-	if options.Badge and options.Badge ~= "" then
+	local badgeLabel: TextLabel? = nil
+	if hasBadge then
 		badgePill = Utility.Create("Frame", {
 			Name = "TabBadge",
 			AnchorPoint = Vector2.new(1, 0.5),
@@ -120,11 +126,11 @@ function Tab.new(
 		Utility.Stroke(badgePill :: Frame, "InsetBorder", 1)
 		Utility.Padding(badgePill :: Frame, 0, 6, 0, 6)
 
-		Utility.Create("TextLabel", {
+		badgeLabel = Utility.Create("TextLabel", {
 			Size = UDim2.new(0, 0, 1, 0),
 			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundTransparency = 1,
-			Text = options.Badge,
+			Text = options.Badge :: string,
 			TextSize = 10,
 			FontFace = Theme.Fonts.SemiBold,
 			ThemeBind = {
@@ -142,7 +148,7 @@ function Tab.new(
 		CanvasSize = UDim2.fromOffset(0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 3,
-		ScrollBarImageTransparency = 0.25,
+		ScrollBarImageTransparency = 0.3,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
 		Visible = false,
@@ -151,16 +157,33 @@ function Tab.new(
 		},
 		Parent = contentParent,
 	})
-	local pagePadding = Utility.Padding(page, 16, 20, 22, 20)
+	local pagePadding = Utility.Padding(page, M.SpaceLG, M.SpaceXL, M.SpaceXL, M.SpaceXL)
 
-	Utility.Create("UIListLayout", {
+	-- Optional inner measure container (supports MaxWidth centering while staying full-width by default)
+	local pageInner = Utility.Create("Frame", {
+		Name = "PageInner",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = page,
+	})
+	if options.MaxWidth and options.MaxWidth > 0 then
+		Utility.Create("UISizeConstraint", {
+			MaxSize = Vector2.new(options.MaxWidth, 99999),
+			Parent = pageInner,
+		})
+	end
+
+	local pageLayout = Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Padding = UDim.new(0, 14),
-		Parent = page,
+		Parent = pageInner,
 	})
 
-	-- Page Header (Title + Description subtitle)
+	-- Sleek Compact Page Context Header (tighter hierarchy, avoids vertical bloat)
 	local pageHeader = Utility.Create("Frame", {
 		Name = "PageHeader",
 		Size = UDim2.new(1, 0, 0, 0),
@@ -168,22 +191,22 @@ function Tab.new(
 		BackgroundTransparency = 1,
 		Visible = not options.HideHeader,
 		LayoutOrder = 1,
-		Parent = page,
+		Parent = pageInner,
 	})
 
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 4),
+		Padding = UDim.new(0, 3),
 		Parent = pageHeader,
 	})
 
 	local pageTitle = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 28),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		Text = title,
-		TextSize = 22,
+		TextSize = 18,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
@@ -211,19 +234,35 @@ function Tab.new(
 		Parent = pageHeader,
 	})
 
+	-- Subtle hairline accent separating header context from the Bento grid below
+	Utility.Create("Frame", {
+		Name = "HeaderRule",
+		Size = UDim2.new(1, 0, 0, 1),
+		LayoutOrder = 3,
+		ThemeBind = {
+			BackgroundColor3 = "Divider",
+		},
+		Parent = pageHeader,
+	})
+	Utility.Padding(pageHeader, 0, 0, 2, 0)
+
 	local self = setmetatable({
 		Title = title,
 		Description = options.Description or "",
 		Category = options.Category,
+		Icon = options.Icon,
 		_button = button,
 		_buttonStroke = buttonStroke,
 		_activePill = activePill,
 		_buttonLabel = buttonLabel,
 		_badgePill = badgePill,
+		_badgeLabel = badgeLabel,
 		_contentPadding = contentPadding,
 		_contentLayout = contentLayout,
 		_tabIcon = tabIcon,
 		_page = page,
+		_pageInner = pageInner,
+		_pageLayout = pageLayout,
 		_pagePadding = pagePadding,
 		_stackedMobile = false,
 		_pageTitle = pageTitle,
@@ -233,8 +272,8 @@ function Tab.new(
 		_compact = false,
 		_orderCounter = 1,
 		_sections = {} :: { any },
-		_splitRows = {} :: { { row: Frame, layout: UIListLayout, left: Frame, right: Frame, sections: { any } } },
-		_activeSplitRow = nil :: { row: Frame, layout: UIListLayout, left: Frame, right: Frame, leftCount: number, rightCount: number, sections: { any } }?,
+		_splitRows = {} :: { { row: Frame, layout: UIListLayout, left: Frame, right: Frame, leftLayout: UIListLayout, rightLayout: UIListLayout, sections: { any } } },
+		_activeSplitRow = nil :: any,
 		_ctx = ctx,
 		_onSelect = onSelect,
 	}, Tab)
@@ -297,29 +336,34 @@ function Tab.new(
 		if pageW <= 0 then
 			return
 		end
-		local shouldStack = pageW < 520
+		local shouldStack = pageW < 540
 		if shouldStack ~= self._stackedMobile then
 			self._stackedMobile = shouldStack
+			local gutter = if shouldStack then 12 else 14
+			self._pageLayout.Padding = UDim.new(0, gutter)
 			if shouldStack then
 				self._pagePadding.PaddingTop = UDim.new(0, 12)
 				self._pagePadding.PaddingRight = UDim.new(0, 12)
 				self._pagePadding.PaddingBottom = UDim.new(0, 18)
 				self._pagePadding.PaddingLeft = UDim.new(0, 12)
 			else
-				self._pagePadding.PaddingTop = UDim.new(0, 16)
-				self._pagePadding.PaddingRight = UDim.new(0, 20)
-				self._pagePadding.PaddingBottom = UDim.new(0, 22)
-				self._pagePadding.PaddingLeft = UDim.new(0, 20)
+				self._pagePadding.PaddingTop = UDim.new(0, M.SpaceLG)
+				self._pagePadding.PaddingRight = UDim.new(0, M.SpaceXL)
+				self._pagePadding.PaddingBottom = UDim.new(0, M.SpaceXL)
+				self._pagePadding.PaddingLeft = UDim.new(0, M.SpaceXL)
 			end
 			for _, split in ipairs(self._splitRows) do
+				split.layout.Padding = UDim.new(0, gutter)
+				split.leftLayout.Padding = UDim.new(0, gutter)
+				split.rightLayout.Padding = UDim.new(0, gutter)
 				if shouldStack then
 					split.layout.FillDirection = Enum.FillDirection.Vertical
 					split.left.Size = UDim2.new(1, 0, 0, 0)
 					split.right.Size = UDim2.new(1, 0, 0, 0)
 				else
 					split.layout.FillDirection = Enum.FillDirection.Horizontal
-					split.left.Size = UDim2.new(0.5, -8, 0, 0)
-					split.right.Size = UDim2.new(0.5, -8, 0, 0)
+					split.left.Size = UDim2.new(0.5, -7, 0, 0)
+					split.right.Size = UDim2.new(0.5, -7, 0, 0)
 				end
 			end
 		end
@@ -332,6 +376,17 @@ end
 
 function Tab:Select()
 	self._onSelect(self)
+end
+
+function Tab:SetBadge(text: string?)
+	if self._badgePill and self._badgeLabel then
+		if text and text ~= "" then
+			self._badgeLabel.Text = text
+			self._badgePill.Visible = not self._compact
+		else
+			self._badgePill.Visible = false
+		end
+	end
 end
 
 function Tab:_setCompact(compact: boolean)
@@ -358,8 +413,8 @@ function Tab:_setActive(active: boolean)
 	self._page.Visible = active
 
 	if active then
-		-- Subtle seamless slide-in on page open
-		self._page.Position = UDim2.fromOffset(0, 8)
+		-- Subtle seamless upward entrance transition on tab switch
+		self._page.Position = UDim2.fromOffset(0, 6)
 		Utility.Tween(self._page, { Position = UDim2.fromOffset(0, 0) }, Utility.TweenSmooth)
 
 		self._buttonLabel.FontFace = Theme.Fonts.SemiBold
@@ -448,24 +503,25 @@ end
 
 function Tab:NewSplitRow()
 	self._orderCounter += 1
+	local gutter = if self._stackedMobile then 12 else 14
 	local row = Utility.Create("Frame", {
 		Name = "SplitRow_" .. tostring(self._orderCounter),
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = self._orderCounter,
-		Parent = self._page,
+		Parent = self._pageInner,
 	})
 
 	local rowLayout = Utility.Create("UIListLayout", {
 		FillDirection = if self._stackedMobile then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal,
 		VerticalAlignment = Enum.VerticalAlignment.Top,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 16),
+		Padding = UDim.new(0, gutter),
 		Parent = row,
 	})
 
-	local colSize = if self._stackedMobile then UDim2.new(1, 0, 0, 0) else UDim2.new(0.5, -8, 0, 0)
+	local colSize = if self._stackedMobile then UDim2.new(1, 0, 0, 0) else UDim2.new(0.5, -7, 0, 0)
 
 	local leftCol = Utility.Create("Frame", {
 		Name = "LeftColumn",
@@ -475,10 +531,10 @@ function Tab:NewSplitRow()
 		LayoutOrder = 1,
 		Parent = row,
 	})
-	Utility.Create("UIListLayout", {
+	local leftLayout = Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 16),
+		Padding = UDim.new(0, gutter),
 		Parent = leftCol,
 	})
 
@@ -490,10 +546,10 @@ function Tab:NewSplitRow()
 		LayoutOrder = 2,
 		Parent = row,
 	})
-	Utility.Create("UIListLayout", {
+	local rightLayout = Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 16),
+		Padding = UDim.new(0, gutter),
 		Parent = rightCol,
 	})
 
@@ -502,6 +558,8 @@ function Tab:NewSplitRow()
 		layout = rowLayout,
 		left = leftCol,
 		right = rightCol,
+		leftLayout = leftLayout,
+		rightLayout = rightLayout,
 		leftCount = 0,
 		rightCount = 0,
 		sections = {},
@@ -517,7 +575,7 @@ function Tab:AddSection(options: Section.SectionOptions)
 	if side == "Full" then
 		self._activeSplitRow = nil
 		self._orderCounter += 1
-		local sec = Section.new(self._page, options, self._ctx, self._orderCounter)
+		local sec = Section.new(self._pageInner, options, self._ctx, self._orderCounter)
 		table.insert(self._sections, sec)
 		return sec
 	end
@@ -545,7 +603,7 @@ end
 function Tab:AddOverview(options: Overview.OverviewOptions?)
 	self._activeSplitRow = nil
 	self._orderCounter += 1
-	return Overview.new(self._page, options, self._ctx, self._orderCounter)
+	return Overview.new(self._pageInner, options, self._ctx, self._orderCounter)
 end
 
 return Tab

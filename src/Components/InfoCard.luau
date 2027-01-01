@@ -1,7 +1,7 @@
 --!strict
 --[[
 	luxyX - Components/InfoCard.luau
-	v2.0 Recessed #0E0E0E info/status card inside #171717 sections with subtle left bar.
+	v3.0 Unified #111111 recessed status/info callout aligned to the 4px/8px grid.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -21,6 +21,7 @@ local InfoCard = {}
 InfoCard.__index = InfoCard
 
 function InfoCard.new(parent: Instance, options: InfoCardOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 
 	local card = Utility.Create("Frame", {
@@ -33,13 +34,13 @@ function InfoCard.new(parent: Instance, options: InfoCardOptions, ctx: any, layo
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
+	Utility.Corner(card, M.RadiusControl)
 	Utility.Stroke(card, "InsetBorder", 1)
 
-	-- Optional left accent bar (shown only when an explicit AccentColor is provided)
+	-- Optional left accent pill (shown when an explicit AccentColor is provided)
 	local accentBar = Utility.Create("Frame", {
 		Name = "AccentBar",
-		Position = UDim2.fromOffset(7, 10),
+		Position = UDim2.fromOffset(8, 10),
 		Size = UDim2.new(0, 3, 1, -20),
 		BackgroundColor3 = opts.AccentColor or Theme.Current.Accent,
 		Visible = opts.AccentColor ~= nil,
@@ -54,7 +55,7 @@ function InfoCard.new(parent: Instance, options: InfoCardOptions, ctx: any, layo
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
-	local bodyPad = Utility.Padding(body, 11, 13, 12, if opts.AccentColor then 18 else 13)
+	local bodyPad = Utility.Padding(body, 10, M.SpaceMD, 11, if opts.AccentColor then 18 else M.SpaceMD)
 
 	if opts.MinHeight then
 		Utility.Create("UISizeConstraint", {
@@ -72,7 +73,7 @@ function InfoCard.new(parent: Instance, options: InfoCardOptions, ctx: any, layo
 
 	local titleLabel = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 15),
 		BackgroundTransparency = 1,
 		Text = opts.Title or "Status",
 		TextSize = 12,
@@ -142,7 +143,7 @@ end
 function InfoCard:SetAccentColor(color: Color3?)
 	self._customAccentColor = color
 	self._accentBar.Visible = color ~= nil
-	self._bodyPad.PaddingLeft = UDim.new(0, if color ~= nil then 18 else 13)
+	self._bodyPad.PaddingLeft = UDim.new(0, if color ~= nil then 18 else Theme.Metrics.SpaceMD)
 	if color then
 		self._accentBar.BackgroundColor3 = color
 	end

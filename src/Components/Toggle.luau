@@ -1,8 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Toggle.luau
-	v2.0 Monochrome shadcn-style toggle row inside #171717 section cards.
-	ON: Pure crisp #FFFFFF pill with #0A0A0A thumb; OFF: #262626 pill with #A3A3A3 thumb.
+	v3.0 Unified #111111 recessed toggle row aligned to the 4px/8px design system.
+	ON: Crisp Accent/#FFFFFF pill with contrasting thumb; OFF: #262626 pill.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -23,13 +23,14 @@ local Toggle = {}
 Toggle.__index = Toggle
 
 function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local initialState = opts.Default == true
 	local hasDesc = opts.Description ~= nil and opts.Description ~= ""
 
 	local card = Utility.Create("TextButton", {
 		Name = "Toggle_" .. (opts.Title or "Toggle"),
-		Size = UDim2.new(1, 0, 0, if hasDesc then 54 else 42),
+		Size = UDim2.new(1, 0, 0, if hasDesc then 56 else M.RowHeight),
 		Text = "",
 		LayoutOrder = layoutOrder,
 		ThemeBind = {
@@ -37,14 +38,14 @@ function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOr
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
-	local cardStroke = Utility.Stroke(card, "InsetBorder", 1, 0.45)
-	Utility.Padding(card, 0, 10, 0, 11)
+	Utility.Corner(card, M.RadiusControl)
+	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
+	Utility.Padding(card, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	-- Left Text Stack
 	local leftWrap = Utility.Create("Frame", {
 		Name = "LeftWrap",
-		Size = UDim2.new(1, -50, 1, 0),
+		Size = UDim2.new(1, -52, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
@@ -77,7 +78,7 @@ function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOr
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Text = opts.Title or "Toggle",
-		TextSize = 12,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.Medium,
@@ -125,12 +126,12 @@ function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOr
 		})
 	end
 
-	-- Right crisp shadcn-style pill switch (42x22)
+	-- Right crisp pill switch (40x22)
 	local track = Utility.Create("Frame", {
 		Name = "SwitchTrack",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(42, 22),
+		Size = UDim2.fromOffset(40, 22),
 		BackgroundColor3 = if initialState then Theme.Current.Accent else Theme.Current.ToggleOff,
 		Parent = card,
 	})
@@ -139,7 +140,7 @@ function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOr
 	local knob = Utility.Create("Frame", {
 		Name = "Knob",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, if initialState then 22 else 3, 0.5, 0),
+		Position = UDim2.new(0, if initialState then 21 else 3, 0.5, 0),
 		Size = UDim2.fromOffset(16, 16),
 		BackgroundColor3 = if initialState then Theme.Current.ToggleKnobOn else Theme.Current.ToggleKnobOff,
 		Parent = track,
@@ -159,12 +160,12 @@ function Toggle.new(parent: Instance, options: ToggleOptions, ctx: any, layoutOr
 
 	ctx.Maid:GiveTask(card.MouseEnter:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
-		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover, Transparency = 0 }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(card.MouseLeave:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
-		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder, Transparency = 0.45 }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(card.MouseButton1Click:Connect(function()
@@ -191,7 +192,7 @@ function Toggle:SetValue(state: boolean, silent: boolean?)
 	}, Utility.TweenFast)
 
 	Utility.Tween(self._knob, {
-		Position = UDim2.new(0, if newVal then 22 else 3, 0.5, 0),
+		Position = UDim2.new(0, if newVal then 21 else 3, 0.5, 0),
 		BackgroundColor3 = if newVal then Theme.Current.ToggleKnobOn else Theme.Current.ToggleKnobOff,
 	}, Utility.TweenSpring)
 

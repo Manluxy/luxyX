@@ -1,7 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Keybind.luau
-	Card keybind selector with listening state, Escape/Backspace clear, and trigger callback.
+	v3.0 Unified #111111 recessed keybind row with keycap chip, hover states,
+	listening feedback, Escape/Backspace clear, and trigger callback.
 ]]
 
 local UserInputService = game:GetService("UserInputService")
@@ -31,24 +32,25 @@ local function formatKey(key: Enum.KeyCode?): string
 end
 
 function Keybind.new(parent: Instance, options: KeybindOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 
 	local card = Utility.Create("Frame", {
 		Name = "Keybind_" .. (opts.Title or "Keybind"),
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, M.RowHeight),
 		LayoutOrder = layoutOrder,
 		ThemeBind = {
 			BackgroundColor3 = "InsetBackground",
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
-	Utility.Stroke(card, "InsetBorder", 1)
-	Utility.Padding(card, 0, 12, 0, 13)
+	Utility.Corner(card, M.RadiusControl)
+	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
+	Utility.Padding(card, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(1, -110, 1, 0),
+		Size = UDim2.new(1, -116, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
@@ -68,7 +70,8 @@ function Keybind.new(parent: Instance, options: KeybindOptions, ctx: any, layout
 		Text = opts.Title or "Keybind",
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		FontFace = Theme.Fonts.Medium,
 		LayoutOrder = 1,
 		ThemeBind = {
 			TextColor3 = "TextPrimary",
@@ -95,11 +98,11 @@ function Keybind.new(parent: Instance, options: KeybindOptions, ctx: any, layout
 		},
 		Parent = card,
 	})
-	Utility.Corner(keyBtn, 6)
+	Utility.Corner(keyBtn, M.RadiusSmall)
 	local keyStroke = Utility.Stroke(keyBtn, "InputBorder", 1)
 	Utility.Padding(keyBtn, 0, 10, 0, 10)
 	Utility.Create("UISizeConstraint", {
-		MinSize = Vector2.new(52, 26),
+		MinSize = Vector2.new(54, 26),
 		Parent = keyBtn,
 	})
 
@@ -108,6 +111,7 @@ function Keybind.new(parent: Instance, options: KeybindOptions, ctx: any, layout
 		Value = opts.Default,
 		Changed = Signal.new(),
 		Pressed = Signal.new(),
+		_card = card,
 		_keyBtn = keyBtn,
 		_keyStroke = keyStroke,
 		_listening = false,
@@ -115,9 +119,29 @@ function Keybind.new(parent: Instance, options: KeybindOptions, ctx: any, layout
 		_onPress = opts.OnPress,
 	}, Keybind)
 
+	ctx.Maid:GiveTask(card.MouseEnter:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+	end))
+	ctx.Maid:GiveTask(card.MouseLeave:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
+	end))
+
+	ctx.Maid:GiveTask(keyBtn.MouseEnter:Connect(function()
+		if not self._listening then
+			Utility.Tween(keyStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+		end
+	end))
+	ctx.Maid:GiveTask(keyBtn.MouseLeave:Connect(function()
+		if not self._listening then
+			Utility.Tween(keyStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
+		end
+	end))
+
 	ctx.Maid:GiveTask(keyBtn.MouseButton1Click:Connect(function()
 		self._listening = true
-		keyBtn.Text = "..."
+		keyBtn.Text = "Press key..."
 		Utility.Tween(keyStroke, { Color = Theme.Current.Accent }, Utility.TweenFast)
 	end))
 

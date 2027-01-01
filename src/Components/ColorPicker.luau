@@ -1,7 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/ColorPicker.luau
-	Expandable zero-asset HSV Color Picker with Sat/Val pad, Hue bar, Hex input, and presets.
+	v3.0 Unified #111111 recessed expandable HSV Color Picker with Sat/Val pad,
+	Hue bar, focus-ring Hex input, quick preset swatches, and crisp hover states.
 ]]
 
 local UserInputService = game:GetService("UserInputService")
@@ -32,6 +33,7 @@ local ColorPicker = {}
 ColorPicker.__index = ColorPicker
 
 function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local initColor = opts.Default or Theme.Current.Accent
 	local initH, initS, initV = initColor:ToHSV()
@@ -47,8 +49,8 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
-	Utility.Stroke(card, "InsetBorder", 1)
+	Utility.Corner(card, M.RadiusControl)
+	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
 
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -57,20 +59,20 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		Parent = card,
 	})
 
-	-- Header Row
+	-- Header Row (unified 44px row height, 12px padding)
 	local header = Utility.Create("TextButton", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, M.RowHeight),
 		BackgroundTransparency = 1,
 		Text = "",
 		LayoutOrder = 1,
 		Parent = card,
 	})
-	Utility.Padding(header, 0, 12, 0, 14)
+	Utility.Padding(header, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(1, -110, 1, 0),
+		Size = UDim2.new(1, -112, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = header,
 	})
@@ -90,7 +92,8 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		Text = opts.Title or "Color",
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		FontFace = Theme.Fonts.Medium,
 		LayoutOrder = 1,
 		ThemeBind = {
 			TextColor3 = "TextPrimary",
@@ -102,7 +105,7 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		ctx.Tooltip:AttachHelpBadge(leftGroup, opts.Tooltip, 2)
 	end
 
-	-- Right hex + swatch preview
+	-- Right hex + rounded swatch preview
 	local rightGroup = Utility.Create("Frame", {
 		Name = "Right",
 		AnchorPoint = Vector2.new(1, 0.5),
@@ -137,12 +140,12 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 
 	local swatch = Utility.Create("Frame", {
 		Name = "Swatch",
-		Size = UDim2.fromOffset(32, 18),
+		Size = UDim2.fromOffset(30, 18),
 		BackgroundColor3 = initColor,
 		LayoutOrder = 2,
 		Parent = rightGroup,
 	})
-	Utility.Corner(swatch, 5)
+	Utility.Corner(swatch, M.RadiusSmall)
 	Utility.Stroke(swatch, "CardBorder", 1)
 
 	-- Expandable Picker Body
@@ -155,7 +158,7 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		LayoutOrder = 2,
 		Parent = card,
 	})
-	Utility.Padding(drawer, 0, 12, 12, 12)
+	Utility.Padding(drawer, 0, M.SpaceMD, M.SpaceMD, M.SpaceMD)
 
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
@@ -175,14 +178,14 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 	-- 2D Saturation/Value Pad (pure UIGradient — zero external image IDs)
 	local svPad = Utility.Create("TextButton", {
 		Name = "SVPad",
-		Size = UDim2.new(1, 0, 0, 118),
+		Size = UDim2.new(1, 0, 0, 116),
 		BackgroundColor3 = Color3.fromHSV(initH, 1, 1),
 		Text = "",
 		ClipsDescendants = true,
 		LayoutOrder = 2,
 		Parent = drawer,
 	})
-	Utility.Corner(svPad, 7)
+	Utility.Corner(svPad, M.RadiusSmall)
 	Utility.Stroke(svPad, "InputBorder", 1)
 
 	local whiteLayer = Utility.Create("Frame", {
@@ -272,7 +275,7 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 
 	local hexInput = Utility.Create("TextBox", {
 		Name = "HexInput",
-		Size = UDim2.fromOffset(84, 28),
+		Size = UDim2.fromOffset(82, 28),
 		Text = Utility.ColorToHex(initColor),
 		TextSize = 11,
 		FontFace = Theme.Fonts.Mono,
@@ -283,14 +286,14 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		},
 		Parent = bottomRow,
 	})
-	Utility.Corner(hexInput, 6)
-	Utility.Stroke(hexInput, "InputBorder", 1)
+	Utility.Corner(hexInput, M.RadiusSmall)
+	local hexStroke = Utility.Stroke(hexInput, "InputBorder", 1)
 
 	local presetsRow = Utility.Create("Frame", {
 		Name = "Presets",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.new(1, -94, 1, 0),
+		Size = UDim2.new(1, -92, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = bottomRow,
 	})
@@ -306,6 +309,7 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		Type = "ColorPicker",
 		Value = initColor,
 		Changed = Signal.new(),
+		_card = card,
 		_h = initH,
 		_s = initS,
 		_v = initV,
@@ -329,6 +333,12 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		})
 		Utility.Pill(pBtn)
 		Utility.Stroke(pBtn, "CardBorder", 1)
+		ctx.Maid:GiveTask(pBtn.MouseEnter:Connect(function()
+			Utility.Tween(pBtn, { Size = UDim2.fromOffset(20, 20) }, Utility.TweenFast)
+		end))
+		ctx.Maid:GiveTask(pBtn.MouseLeave:Connect(function()
+			Utility.Tween(pBtn, { Size = UDim2.fromOffset(18, 18) }, Utility.TweenFast)
+		end))
 		ctx.Maid:GiveTask(pBtn.MouseButton1Click:Connect(function()
 			self:SetValue(presetColor)
 		end))
@@ -351,9 +361,23 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		self:_applyHSV(false)
 	end
 
+	ctx.Maid:GiveTask(header.MouseEnter:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+	end))
+	ctx.Maid:GiveTask(header.MouseLeave:Connect(function()
+		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
+		if not self._open then
+			Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
+		end
+	end))
+
 	ctx.Maid:GiveTask(header.MouseButton1Click:Connect(function()
 		self._open = not self._open
 		drawer.Visible = self._open
+		Utility.Tween(cardStroke, {
+			Color = if self._open then Theme.Current.CardBorderHover else Theme.Current.InsetBorder,
+		}, Utility.TweenFast)
 	end))
 
 	ctx.Maid:GiveTask(svPad.InputBegan:Connect(function(input: InputObject)
@@ -387,7 +411,11 @@ function ColorPicker.new(parent: Instance, options: ColorPickerOptions, ctx: any
 		end
 	end))
 
+	ctx.Maid:GiveTask(hexInput.Focused:Connect(function()
+		Utility.Tween(hexStroke, { Color = Theme.Current.InputFocusBorder }, Utility.TweenFast)
+	end))
 	ctx.Maid:GiveTask(hexInput.FocusLost:Connect(function()
+		Utility.Tween(hexStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
 		local parsed = Utility.HexToColor(hexInput.Text)
 		if parsed then
 			self:SetValue(parsed)

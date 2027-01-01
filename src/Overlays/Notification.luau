@@ -110,8 +110,8 @@ function Notification:Push(options: NotifyOptions)
 		},
 		Parent = wrapper,
 	})
-	Utility.Corner(card, 12)
-	local stroke = Utility.Stroke(card, "CardBorder", 1, 1)
+	Utility.Corner(card, Theme.Metrics.RadiusCard)
+	local stroke = Utility.Stroke(card, "SurfaceBorder", 1, 1)
 
 	-- Subtle colored left indicator strip
 	local accentBar = Utility.Create("Frame", {
@@ -143,7 +143,7 @@ function Notification:Push(options: NotifyOptions)
 
 	local header = Utility.Create("Frame", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 18),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		LayoutOrder = 1,
 		ZIndex = 182,
@@ -157,12 +157,27 @@ function Notification:Push(options: NotifyOptions)
 		Parent = header,
 	})
 
-	local iconHandle = Icons.Create(iconName, 14, accentColor, header)
-	iconHandle.Container.LayoutOrder = 1
+	local iconWell = Utility.Create("Frame", {
+		Name = "IconWell",
+		Size = UDim2.fromOffset(22, 22),
+		LayoutOrder = 1,
+		ZIndex = 182,
+		ThemeBind = {
+			BackgroundColor3 = "InsetBackground",
+		},
+		Parent = header,
+	})
+	Utility.Corner(iconWell, Theme.Metrics.RadiusSmall)
+	Utility.Stroke(iconWell, "InsetBorder", 1)
+
+	local iconHandle = Icons.Create(iconName, 12, accentColor, iconWell)
+	iconHandle.Container.AnchorPoint = Vector2.new(0.5, 0.5)
+	iconHandle.Container.Position = UDim2.fromScale(0.5, 0.5)
+	iconHandle.Container.ZIndex = 183
 
 	local titleLabel = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, -24, 0, 18),
+		Size = UDim2.new(1, -30, 0, 22),
 		BackgroundTransparency = 1,
 		Text = title,
 		TextSize = 13,

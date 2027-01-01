@@ -1,7 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Dropdown.luau
-	Inline accordion single-select and multi-select Dropdown with optional search filter.
+	v3.0 Unified #111111 recessed inline accordion Dropdown (single & multi-select)
+	with non-overlapping selector pill, searchable filter, and crisp check indicators.
 ]]
 
 local ROOT = script.Parent.Parent
@@ -26,6 +27,7 @@ local Dropdown = {}
 Dropdown.__index = Dropdown
 
 function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local multi = opts.Multi == true
 	local values = table.clone(opts.Values or {})
@@ -56,7 +58,7 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
+	Utility.Corner(card, M.RadiusControl)
 	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
 
 	Utility.Create("UIListLayout", {
@@ -66,20 +68,20 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		Parent = card,
 	})
 
-	-- Header Button
+	-- Header Button (unified 44px row height, 12px horizontal padding)
 	local header = Utility.Create("TextButton", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, M.RowHeight),
 		BackgroundTransparency = 1,
 		Text = "",
 		LayoutOrder = 1,
 		Parent = card,
 	})
-	Utility.Padding(header, 0, 12, 0, 14)
+	Utility.Padding(header, 0, M.SpaceMD, 0, M.SpaceMD)
 
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(0.48, 0, 1, 0),
+		Size = UDim2.new(0.44, -4, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = header,
 	})
@@ -91,7 +93,7 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		Parent = leftGroup,
 	})
 
-	Utility.Create("TextLabel", {
+	local titleLabel = Utility.Create("TextLabel", {
 		Name = "Title",
 		Size = UDim2.new(0, 0, 1, 0),
 		AutomaticSize = Enum.AutomaticSize.X,
@@ -100,31 +102,45 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Medium,
 		LayoutOrder = 1,
 		ThemeBind = {
 			TextColor3 = "TextPrimary",
 		},
 		Parent = leftGroup,
 	})
+	local titleConstraint = Utility.Create("UISizeConstraint", {
+		MaxSize = Vector2.new(160, 24),
+		Parent = titleLabel,
+	})
 
-	if opts.Tooltip and opts.Tooltip ~= "" then
-		ctx.Tooltip:AttachHelpBadge(leftGroup, opts.Tooltip, 2)
+	local hasTip = opts.Tooltip ~= nil and opts.Tooltip ~= ""
+	local function updateTitleMax()
+		local avail = leftGroup.AbsoluteSize.X - (if hasTip then 24 else 4)
+		if avail > 32 then
+			titleConstraint.MaxSize = Vector2.new(avail, 24)
+		end
+	end
+	ctx.Maid:GiveTask(leftGroup:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateTitleMax))
+	task.defer(updateTitleMax)
+
+	if hasTip then
+		ctx.Tooltip:AttachHelpBadge(leftGroup, opts.Tooltip :: string, 2)
 	end
 
-	-- Right summary badge + chevron
+	-- Right summary selector pill (non-overlapping 52% width, matching Input)
 	local rightGroup = Utility.Create("Frame", {
 		Name = "Right",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.new(0.5, 0, 0, 28),
+		Size = UDim2.new(0.52, 0, 0, 28),
 		ThemeBind = {
 			BackgroundColor3 = "InputBackground",
 		},
 		Parent = header,
 	})
-	Utility.Corner(rightGroup, 6)
-	Utility.Stroke(rightGroup, "InputBorder", 1)
+	Utility.Corner(rightGroup, M.RadiusSmall)
+	local rightStroke = Utility.Stroke(rightGroup, "InputBorder", 1)
 	Utility.Padding(rightGroup, 0, 8, 0, 10)
 
 	local summaryLabel = Utility.Create("TextLabel", {
@@ -165,7 +181,6 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		Parent = drawer,
 	})
 
-	-- Divider inside drawer
 	Utility.Create("Frame", {
 		Name = "TopLine",
 		Size = UDim2.new(1, 0, 0, 1),
@@ -187,8 +202,8 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 			},
 			Parent = drawer,
 		})
-		Utility.Corner(searchWrap, 6)
-		Utility.Stroke(searchWrap, "InputBorder", 1)
+		Utility.Corner(searchWrap, M.RadiusSmall)
+		local searchStroke = Utility.Stroke(searchWrap, "InputBorder", 1)
 		Utility.Padding(searchWrap, 0, 8, 0, 8)
 
 		local searchIcon = Icons.Create("search", 12, Theme.Current.TextMuted, searchWrap)
@@ -201,7 +216,7 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 			Size = UDim2.new(1, -18, 1, 0),
 			BackgroundTransparency = 1,
 			Text = "",
-			PlaceholderText = "Search...",
+			PlaceholderText = "Filter options...",
 			TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ClearTextOnFocus = false,
@@ -212,6 +227,15 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 			},
 			Parent = searchWrap,
 		})
+
+		ctx.Maid:GiveTask((searchBox :: TextBox).Focused:Connect(function()
+			Utility.Tween(searchStroke, { Color = Theme.Current.InputFocusBorder }, Utility.TweenFast)
+			searchIcon:SetColor(Theme.Current.TextPrimary, true)
+		end))
+		ctx.Maid:GiveTask((searchBox :: TextBox).FocusLost:Connect(function()
+			Utility.Tween(searchStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
+			searchIcon:SetColor(Theme.Current.TextMuted, true)
+		end))
 	end
 
 	local listScroll = Utility.Create("ScrollingFrame", {
@@ -220,8 +244,8 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		BackgroundTransparency = 1,
 		CanvasSize = UDim2.fromOffset(0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 3,
-		ScrollBarImageTransparency = 0.3,
+		ScrollBarThickness = 2,
+		ScrollBarImageTransparency = 0.35,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		LayoutOrder = 3,
 		ThemeBind = {
@@ -243,6 +267,8 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 		Value = if multi then {} else nil :: any,
 		Changed = Signal.new(),
 		_card = card,
+		_cardStroke = cardStroke,
+		_rightStroke = rightStroke,
 		_drawer = drawer,
 		_listScroll = listScroll,
 		_summaryLabel = summaryLabel,
@@ -264,10 +290,14 @@ function Dropdown.new(parent: Instance, options: DropdownOptions, ctx: any, layo
 	ctx.Maid:GiveTask(header.MouseEnter:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
 		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
+		Utility.Tween(rightStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
 	end))
 	ctx.Maid:GiveTask(header.MouseLeave:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
-		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
+		if not self._open then
+			Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
+			Utility.Tween(rightStroke, { Color = Theme.Current.InputBorder }, Utility.TweenFast)
+		end
 	end))
 
 	ctx.Maid:GiveTask(header.MouseButton1Click:Connect(function()
@@ -347,7 +377,7 @@ end
 
 function Dropdown:_updateListHeight(visibleCount: number)
 	local clamped = math.min(visibleCount, 5)
-	local h = if clamped == 0 then 28 else clamped * 32 + math.max(0, clamped - 1) * 3
+	local h = if clamped == 0 then 28 else clamped * 30 + math.max(0, clamped - 1) * 3
 	self._listScroll.Size = UDim2.new(1, 0, 0, h)
 end
 
@@ -375,13 +405,13 @@ function Dropdown:_rebuildOptions()
 	for idx, val in ipairs(self._values) do
 		local rowBtn = Utility.Create("TextButton", {
 			Name = "Option_" .. tostring(idx),
-			Size = UDim2.new(1, 0, 0, 32),
+			Size = UDim2.new(1, 0, 0, 30),
 			BackgroundTransparency = 1,
 			Text = "",
 			LayoutOrder = idx,
 			Parent = self._listScroll,
 		})
-		Utility.Corner(rowBtn, 6)
+		Utility.Corner(rowBtn, Theme.Metrics.RadiusSmall)
 		Utility.Padding(rowBtn, 0, 10, 0, 10)
 
 		local lbl = Utility.Create("TextLabel", {
@@ -451,6 +481,12 @@ function Dropdown:SetOpen(open: boolean)
 	self._open = open
 	self._drawer.Visible = open
 	self._chevron:SetRotation(if open then 180 else 0, true)
+	Utility.Tween(self._cardStroke, {
+		Color = if open then Theme.Current.CardBorderHover else Theme.Current.InsetBorder,
+	}, Utility.TweenFast)
+	Utility.Tween(self._rightStroke, {
+		Color = if open then Theme.Current.CardBorderHover else Theme.Current.InputBorder,
+	}, Utility.TweenFast)
 	if not open and self._searchBox then
 		self._searchBox.Text = ""
 		self:_filterOptions("")

@@ -1,14 +1,14 @@
 --!strict
 --[[
 	luxyX - Components/Overview.luau
-	v2.0 Bento Dashboard Overview component:
-	- Row 1: Hero Welcome Banner ("<BRAND> / OVERVIEW", "Welcome back, <Player>", watermark emblem)
-	- Row 2 (2-Col):
-	    Left  -> Player Profile (Roblox Avatar headshot, DisplayName, @Username, live character status bar)
-	    Right -> Current Experience (16:9 Roblox Place thumbnail banner, floating status badge, Map Name & subtitle)
-	- Row 3 (2-Col):
-	    Left  -> This Session (live Session Time MM:SS & Server Players count)
-	    Right -> Live Performance (live FPS & Ping in ms with 20-bar rolling sparkline graphs)
+	v3.0 Cohesive Bento Dashboard aligned strictly to the #0A0A0A / #171717 / #111111 system:
+	- Row 1: Hero Welcome Banner (eyebrow pill, greeting, bold player name, watermark emblem)
+	- Row 2 (2-Col Bento):
+	    Left  -> Player Profile (circular avatar + live badge, DisplayName, @Username, status strip)
+	    Right -> Current Experience (16:9 Roblox Place banner, floating status badge, Map Name & subtitle)
+	- Row 3 (2-Col Telemetry with recessed #111111 metric tiles):
+	    Left  -> This Session (Session Time & Server Players)
+	    Right -> Live Performance (FPS & Ping with 18-bar rolling sparkline graphs)
 ]]
 
 local Players = game:GetService("Players")
@@ -173,6 +173,7 @@ local function buildSparkline(parent: Instance, barCount: number): { Frame }
 end
 
 function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local updateInterval = math.max(0.25, opts.UpdateInterval or 0.5)
 	local thumbType = opts.ThumbnailType or Enum.ThumbnailType.HeadShot
@@ -233,7 +234,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 	-- ========================================================================
 	local heroCard = Utility.Create("Frame", {
 		Name = "HeroBanner",
-		Size = UDim2.new(1, 0, 0, 108),
+		Size = UDim2.new(1, 0, 0, 102),
 		ClipsDescendants = true,
 		LayoutOrder = 1,
 		ThemeBind = {
@@ -241,31 +242,39 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = container,
 	})
-	Utility.Corner(heroCard, 12)
-	local heroStroke = Utility.Stroke(heroCard, cardBorderKey, 1)
+	Utility.Corner(heroCard, M.RadiusCard)
+	Utility.Stroke(heroCard, cardBorderKey, 1)
 
-	-- Subtle accent sheen gradient across the hero card
+	-- Subtle vertical accent indicator bar on the left edge
+	local heroAccentRail = Utility.Create("Frame", {
+		Name = "AccentRail",
+		Position = UDim2.fromOffset(0, 18),
+		Size = UDim2.new(0, 3, 1, -36),
+		ZIndex = 4,
+		ThemeBind = {
+			BackgroundColor3 = "Accent",
+		},
+		Parent = heroCard,
+	})
+	Utility.Pill(heroAccentRail)
+
+	-- Subtle accent sheen gradient
 	local heroSheen = Utility.Create("Frame", {
 		Name = "AccentSheen",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Theme.Current.Accent,
-		BackgroundTransparency = 0.90,
+		BackgroundTransparency = 0.93,
 		ZIndex = 1,
 		Parent = heroCard,
 	})
-	Utility.Corner(heroSheen, 12)
+	Utility.Corner(heroSheen, M.RadiusCard)
 	Utility.Create("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(255, 255, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
-		}),
 		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.15),
-			NumberSequenceKeypoint.new(0.55, 0.65),
+			NumberSequenceKeypoint.new(0, 0.2),
+			NumberSequenceKeypoint.new(0.55, 0.72),
 			NumberSequenceKeypoint.new(1, 1),
 		}),
-		Rotation = 12,
+		Rotation = 10,
 		Parent = heroSheen,
 	})
 
@@ -276,12 +285,12 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		heroWatermark = Utility.Create("ImageLabel", {
 			Name = "Watermark",
 			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -6, 0.5, 2),
-			Size = UDim2.fromOffset(118, 118),
+			Position = UDim2.new(1, -12, 0.5, 2),
+			Size = UDim2.fromOffset(108, 108),
 			BackgroundTransparency = 1,
 			Image = bannerLogoAsset,
 			ImageColor3 = Theme.Current.Accent,
-			ImageTransparency = 0.65,
+			ImageTransparency = 0.76,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 2,
 			Parent = heroCard,
@@ -290,12 +299,12 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	local heroContent = Utility.Create("Frame", {
 		Name = "HeroContent",
-		Size = UDim2.new(1, -130, 1, 0),
+		Size = UDim2.new(1, -124, 1, 0),
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 		Parent = heroCard,
 	})
-	Utility.Padding(heroContent, 16, 18, 16, 20)
+	Utility.Padding(heroContent, 14, 18, 14, 18)
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -306,26 +315,26 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	Utility.Create("TextLabel", {
 		Name = "BrandEyebrow",
-		Size = UDim2.new(1, 0, 0, 14),
+		Size = UDim2.new(1, 0, 0, 13),
 		BackgroundTransparency = 1,
 		Text = brandText,
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = heroContent,
 	})
 
 	Utility.Create("TextLabel", {
 		Name = "Greeting",
-		Size = UDim2.new(1, 0, 0, 18),
+		Size = UDim2.new(1, 0, 0, 16),
 		BackgroundTransparency = 1,
 		Text = opts.Greeting or "Welcome back,",
-		TextSize = 13,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.Medium,
@@ -338,16 +347,16 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	local heroPlayerName = Utility.Create("TextLabel", {
 		Name = "HeroPlayerName",
-		Size = UDim2.new(1, 0, 0, 32),
+		Size = UDim2.new(1, 0, 0, 30),
 		BackgroundTransparency = 1,
 		Text = displayName,
-		TextSize = 26,
+		TextSize = 24,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.ExtraBold,
 		LayoutOrder = 3,
 		ThemeBind = {
-			TextColor3 = "Accent",
+			TextColor3 = "TextPrimary",
 		},
 		Parent = heroContent,
 	})
@@ -360,7 +369,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	local row2 = Utility.Create("Frame", {
 		Name = "Row2_ProfileAndMap",
-		Size = UDim2.new(1, 0, 0, 180),
+		Size = UDim2.new(1, 0, 0, 176),
 		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 		Parent = container,
@@ -383,9 +392,9 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = row2,
 	})
-	Utility.Corner(profileCard, 12)
+	Utility.Corner(profileCard, M.RadiusCard)
 	local profileStroke = Utility.Stroke(profileCard, cardBorderKey, 1)
-	Utility.Padding(profileCard, 14, 16, 14, 16)
+	Utility.Padding(profileCard, 14, 14, 14, 14)
 	pcall(function()
 		local flex = Instance.new("UIFlexItem")
 		flex.FlexMode = Enum.UIFlexMode.Fill
@@ -395,23 +404,23 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	Utility.Create("TextLabel", {
 		Name = "CardHeader",
-		Size = UDim2.new(1, 0, 0, 15),
+		Size = UDim2.new(1, 0, 0, 14),
 		BackgroundTransparency = 1,
 		Text = "PLAYER PROFILE",
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Bold,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = profileCard,
 	})
 
-	-- Avatar + Names Row
 	local profileMiddle = Utility.Create("Frame", {
 		Name = "ProfileMiddle",
-		Position = UDim2.fromOffset(0, 28),
-		Size = UDim2.new(1, 0, 0, 62),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.46, 0),
+		Size = UDim2.new(1, 0, 0, 56),
 		BackgroundTransparency = 1,
 		Parent = profileCard,
 	})
@@ -420,13 +429,14 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		Name = "AvatarFrame",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(58, 58),
+		Size = UDim2.fromOffset(52, 52),
+		ClipsDescendants = true,
 		ThemeBind = {
 			BackgroundColor3 = innerBgKey,
 		},
 		Parent = profileMiddle,
 	})
-	Utility.Corner(avatarFrame, 10)
+	Utility.Pill(avatarFrame)
 	Utility.Stroke(avatarFrame, innerBorderKey, 1)
 
 	local avatarImage = Utility.Create("ImageLabel", {
@@ -439,13 +449,13 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		ScaleType = Enum.ScaleType.Crop,
 		Parent = avatarFrame,
 	})
-	Utility.Corner(avatarImage, 10)
+	Utility.Pill(avatarImage)
 
 	local profileTextStack = Utility.Create("Frame", {
 		Name = "ProfileText",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 72, 0.5, 0),
-		Size = UDim2.new(1, -72, 0, 44),
+		Position = UDim2.new(0, 64, 0.5, 0),
+		Size = UDim2.new(1, -64, 0, 42),
 		BackgroundTransparency = 1,
 		Parent = profileMiddle,
 	})
@@ -453,7 +463,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		FillDirection = Enum.FillDirection.Vertical,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 3),
+		Padding = UDim.new(0, 2),
 		Parent = profileTextStack,
 	})
 
@@ -462,34 +472,34 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
 		Text = displayName,
-		TextSize = 16,
+		TextSize = 15,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
 		ThemeBind = {
-			TextColor3 = "Accent",
+			TextColor3 = "TextPrimary",
 		},
 		Parent = profileTextStack,
 	})
 
 	local profileUserLabel = Utility.Create("TextLabel", {
 		Name = "Username",
-		Size = UDim2.new(1, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 15),
 		BackgroundTransparency = 1,
 		Text = "@" .. username,
 		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Medium,
+		FontFace = Theme.Fonts.Regular,
 		LayoutOrder = 2,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = profileTextStack,
 	})
 
-	-- Bottom Character Ready Status Bar
+	-- Bottom Character Ready Status Bar (#111111 recessed strip)
 	local statusBar = Utility.Create("Frame", {
 		Name = "StatusBar",
 		AnchorPoint = Vector2.new(0, 1),
@@ -500,7 +510,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = profileCard,
 	})
-	Utility.Corner(statusBar, 8)
+	Utility.Corner(statusBar, M.RadiusControl)
 	Utility.Stroke(statusBar, innerBorderKey, 1)
 	Utility.Padding(statusBar, 0, 12, 0, 12)
 
@@ -508,7 +518,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		Name = "StatusDot",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(6, 6),
+		Size = UDim2.fromOffset(7, 7),
 		BackgroundColor3 = Theme.Current.Success,
 		Parent = statusBar,
 	})
@@ -541,7 +551,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = row2,
 	})
-	Utility.Corner(expCard, 12)
+	Utility.Corner(expCard, M.RadiusCard)
 	local expStroke = Utility.Stroke(expCard, cardBorderKey, 1)
 	Utility.Padding(expCard, 12, 14, 14, 14)
 	pcall(function()
@@ -553,14 +563,14 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	local bannerBox = Utility.Create("Frame", {
 		Name = "MapThumbnail",
-		Size = UDim2.new(1, 0, 0, 86),
+		Size = UDim2.new(1, 0, 0, 90),
 		ClipsDescendants = true,
 		ThemeBind = {
 			BackgroundColor3 = innerBgKey,
 		},
 		Parent = expCard,
 	})
-	Utility.Corner(bannerBox, 8)
+	Utility.Corner(bannerBox, M.RadiusControl)
 	Utility.Stroke(bannerBox, innerBorderKey, 1)
 
 	local defaultBannerUrl = if game.PlaceId > 0
@@ -575,9 +585,8 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		ScaleType = Enum.ScaleType.Crop,
 		Parent = bannerBox,
 	})
-	Utility.Corner(bannerImage, 8)
+	Utility.Corner(bannerImage, M.RadiusControl)
 
-	-- Subtle dark vignette over the banner image so the pill badge is always crisp
 	local bannerShade = Utility.Create("Frame", {
 		Name = "Shade",
 		Size = UDim2.fromScale(1, 1),
@@ -590,8 +599,8 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		Rotation = 90,
 		Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.35),
-			NumberSequenceKeypoint.new(0.5, 0.75),
-			NumberSequenceKeypoint.new(1, 0.15),
+			NumberSequenceKeypoint.new(0.5, 0.72),
+			NumberSequenceKeypoint.new(1, 0.12),
 		}),
 		Parent = bannerShade,
 	})
@@ -599,14 +608,14 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 	local expBadge = Utility.Create("Frame", {
 		Name = "ExperienceBadge",
 		Position = UDim2.fromOffset(8, 8),
-		Size = UDim2.new(0, 0, 0, 22),
+		Size = UDim2.new(0, 0, 0, 20),
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
-		BackgroundTransparency = 0.22,
+		BackgroundTransparency = 0.2,
 		ZIndex = 3,
 		Parent = bannerBox,
 	})
-	Utility.Corner(expBadge, 6)
+	Utility.Pill(expBadge)
 	Utility.Stroke(expBadge, "CardBorder", 1, 0.35)
 	Utility.Padding(expBadge, 0, 8, 0, 8)
 
@@ -616,9 +625,9 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Text = string.upper(opts.ExperienceBadge or "IN GAME"),
-		TextSize = 10,
+		TextSize = 9,
 		FontFace = Theme.Fonts.Bold,
-		TextColor3 = Color3.fromRGB(245, 245, 245),
+		TextColor3 = Color3.fromRGB(248, 250, 252),
 		ZIndex = 4,
 		Parent = expBadge,
 	})
@@ -627,7 +636,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		Name = "ExperienceText",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(1, 0, 0, 48),
+		Size = UDim2.new(1, 0, 0, 44),
 		BackgroundTransparency = 1,
 		Parent = expCard,
 	})
@@ -635,48 +644,48 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		FillDirection = Enum.FillDirection.Vertical,
 		VerticalAlignment = Enum.VerticalAlignment.Bottom,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 3),
+		Padding = UDim.new(0, 2),
 		Parent = expTextStack,
 	})
 
 	local mapNameLabel = Utility.Create("TextLabel", {
 		Name = "MapName",
-		Size = UDim2.new(1, 0, 0, 22),
+		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
 		Text = initialMapName,
-		TextSize = 16,
+		TextSize = 15,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
 		ThemeBind = {
-			TextColor3 = "Accent",
+			TextColor3 = "TextPrimary",
 		},
 		Parent = expTextStack,
 	})
 
 	local expSubtitleLabel = Utility.Create("TextLabel", {
 		Name = "Subtitle",
-		Size = UDim2.new(1, 0, 0, 16),
+		Size = UDim2.new(1, 0, 0, 15),
 		BackgroundTransparency = 1,
 		Text = opts.ExperienceSubtitle or defaultSubtitle,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		FontFace = Theme.Fonts.Medium,
+		FontFace = Theme.Fonts.Regular,
 		LayoutOrder = 2,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = expTextStack,
 	})
 
 	-- ========================================================================
-	-- ROW 3: THIS SESSION (LEFT) + LIVE PERFORMANCE (RIGHT)
+	-- ROW 3: THIS SESSION (LEFT) + LIVE PERFORMANCE (RIGHT) — RECESSED TILES
 	-- ========================================================================
 	local row3 = Utility.Create("Frame", {
 		Name = "Row3_SessionAndPerf",
-		Size = UDim2.new(1, 0, 0, 126),
+		Size = UDim2.new(1, 0, 0, 134),
 		BackgroundTransparency = 1,
 		LayoutOrder = 3,
 		Parent = container,
@@ -699,9 +708,9 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = row3,
 	})
-	Utility.Corner(sessionCard, 12)
+	Utility.Corner(sessionCard, M.RadiusCard)
 	local sessionStroke = Utility.Stroke(sessionCard, cardBorderKey, 1)
-	Utility.Padding(sessionCard, 14, 16, 14, 16)
+	Utility.Padding(sessionCard, 12, 14, 14, 14)
 	pcall(function()
 		local flex = Instance.new("UIFlexItem")
 		flex.FlexMode = Enum.UIFlexMode.Fill
@@ -711,80 +720,87 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	Utility.Create("TextLabel", {
 		Name = "CardHeader",
-		Size = UDim2.new(1, 0, 0, 15),
+		Size = UDim2.new(1, 0, 0, 14),
 		BackgroundTransparency = 1,
 		Text = "THIS SESSION",
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Bold,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = sessionCard,
 	})
 
 	local sessionCols = Utility.Create("Frame", {
 		Name = "SessionCols",
-		Position = UDim2.fromOffset(0, 28),
-		Size = UDim2.new(1, 0, 1, -28),
+		Position = UDim2.fromOffset(0, 24),
+		Size = UDim2.new(1, 0, 1, -24),
 		BackgroundTransparency = 1,
 		Parent = sessionCard,
 	})
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 14),
+		Padding = UDim.new(0, 8),
 		Parent = sessionCols,
 	})
 
-	local function createSessionCol(title: string, initialVal: string, order: number): TextLabel
-		local col = Utility.Create("Frame", {
-			Name = "Col_" .. title,
-			Size = UDim2.new(0.5, -7, 1, 0),
-			BackgroundTransparency = 1,
+	local function createSessionTile(title: string, initialVal: string, order: number): TextLabel
+		local tile = Utility.Create("Frame", {
+			Name = "Tile_" .. title,
+			Size = UDim2.new(0.5, -4, 1, 0),
 			LayoutOrder = order,
+			ThemeBind = {
+				BackgroundColor3 = innerBgKey,
+			},
 			Parent = sessionCols,
 		})
+		Utility.Corner(tile, M.RadiusControl)
+		Utility.Stroke(tile, innerBorderKey, 1)
+		Utility.Padding(tile, 10, 11, 10, 11)
 		pcall(function()
 			local flex = Instance.new("UIFlexItem")
 			flex.FlexMode = Enum.UIFlexMode.Fill
-			flex.Parent = col
+			flex.Parent = tile
 		end)
 
 		Utility.Create("TextLabel", {
 			Name = "Label",
-			Position = UDim2.fromOffset(0, 4),
-			Size = UDim2.new(1, 0, 0, 14),
+			Position = UDim2.fromOffset(0, 0),
+			Size = UDim2.new(1, 0, 0, 13),
 			BackgroundTransparency = 1,
 			Text = title,
-			TextSize = 10,
+			TextSize = 9,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			FontFace = Theme.Fonts.Medium,
+			FontFace = Theme.Fonts.Bold,
 			ThemeBind = {
 				TextColor3 = "TextMuted",
 			},
-			Parent = col,
+			Parent = tile,
 		})
 
 		return Utility.Create("TextLabel", {
 			Name = "Value",
-			Position = UDim2.fromOffset(0, 24),
-			Size = UDim2.new(1, 0, 0, 30),
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 0, 1, 0),
+			Size = UDim2.new(1, 0, 0, 28),
 			BackgroundTransparency = 1,
 			Text = initialVal,
-			TextSize = 23,
+			TextSize = 21,
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Bottom,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			FontFace = Theme.Fonts.ExtraBold,
 			ThemeBind = {
 				TextColor3 = "TextPrimary",
 			},
-			Parent = col,
+			Parent = tile,
 		})
 	end
 
-	local sessionTimeLabel = createSessionCol("SESSION TIME", "00:00", 1)
-	local playersCountLabel = createSessionCol(
+	local sessionTimeLabel = createSessionTile("SESSION TIME", "00:00", 1)
+	local playersCountLabel = createSessionTile(
 		"PLAYERS",
 		string.format("%d / %d", #Players:GetPlayers(), Players.MaxPlayers),
 		2
@@ -800,9 +816,9 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		},
 		Parent = row3,
 	})
-	Utility.Corner(perfCard, 12)
+	Utility.Corner(perfCard, M.RadiusCard)
 	local perfStroke = Utility.Stroke(perfCard, cardBorderKey, 1)
-	Utility.Padding(perfCard, 14, 16, 12, 16)
+	Utility.Padding(perfCard, 12, 14, 14, 14)
 	pcall(function()
 		local flex = Instance.new("UIFlexItem")
 		flex.FlexMode = Enum.UIFlexMode.Fill
@@ -812,14 +828,14 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	Utility.Create("TextLabel", {
 		Name = "CardHeader",
-		Size = UDim2.new(1, -16, 0, 15),
+		Size = UDim2.new(1, -16, 0, 14),
 		BackgroundTransparency = 1,
 		Text = "LIVE PERFORMANCE",
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		FontFace = Theme.Fonts.SemiBold,
+		FontFace = Theme.Fonts.Bold,
 		ThemeBind = {
-			TextColor3 = "TextSecondary",
+			TextColor3 = "TextMuted",
 		},
 		Parent = perfCard,
 	})
@@ -836,69 +852,74 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 
 	local perfCols = Utility.Create("Frame", {
 		Name = "PerfCols",
-		Position = UDim2.fromOffset(0, 22),
-		Size = UDim2.new(1, 0, 1, -22),
+		Position = UDim2.fromOffset(0, 24),
+		Size = UDim2.new(1, 0, 1, -24),
 		BackgroundTransparency = 1,
 		Parent = perfCard,
 	})
 	Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 14),
+		Padding = UDim.new(0, 8),
 		Parent = perfCols,
 	})
 
-	local function createPerfCol(title: string, initialVal: string, order: number)
-		local col = Utility.Create("Frame", {
+	local function createPerfTile(title: string, initialVal: string, order: number)
+		local tile = Utility.Create("Frame", {
 			Name = "Perf_" .. title,
-			Size = UDim2.new(0.5, -7, 1, 0),
-			BackgroundTransparency = 1,
+			Size = UDim2.new(0.5, -4, 1, 0),
 			LayoutOrder = order,
+			ThemeBind = {
+				BackgroundColor3 = innerBgKey,
+			},
 			Parent = perfCols,
 		})
+		Utility.Corner(tile, M.RadiusControl)
+		Utility.Stroke(tile, innerBorderKey, 1)
+		Utility.Padding(tile, 8, 10, 8, 10)
 		pcall(function()
 			local flex = Instance.new("UIFlexItem")
 			flex.FlexMode = Enum.UIFlexMode.Fill
-			flex.Parent = col
+			flex.Parent = tile
 		end)
 
 		Utility.Create("TextLabel", {
 			Name = "Label",
 			Position = UDim2.fromOffset(0, 0),
-			Size = UDim2.new(1, 0, 0, 13),
+			Size = UDim2.new(1, 0, 0, 12),
 			BackgroundTransparency = 1,
 			Text = title,
-			TextSize = 10,
+			TextSize = 9,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			FontFace = Theme.Fonts.Medium,
+			FontFace = Theme.Fonts.Bold,
 			ThemeBind = {
 				TextColor3 = "TextMuted",
 			},
-			Parent = col,
+			Parent = tile,
 		})
 
 		local valLbl = Utility.Create("TextLabel", {
 			Name = "Value",
-			Position = UDim2.fromOffset(0, 16),
-			Size = UDim2.new(1, 0, 0, 28),
+			Position = UDim2.fromOffset(0, 14),
+			Size = UDim2.new(1, 0, 0, 24),
 			BackgroundTransparency = 1,
 			Text = initialVal,
-			TextSize = 22,
+			TextSize = 19,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			FontFace = Theme.Fonts.ExtraBold,
 			ThemeBind = {
 				TextColor3 = "TextPrimary",
 			},
-			Parent = col,
+			Parent = tile,
 		})
 
-		local bars = buildSparkline(col, SPARKLINE_BARS)
-		return col, valLbl, bars
+		local bars = buildSparkline(tile, SPARKLINE_BARS)
+		return tile, valLbl, bars
 	end
 
-	local fpsCol, fpsValueLabel, fpsBars = createPerfCol("FPS", "—", 1)
-	local pingCol, pingValueLabel, pingBars = createPerfCol("PING", "— ms", 2)
+	local fpsCol, fpsValueLabel, fpsBars = createPerfTile("FPS", "—", 1)
+	local pingCol, pingValueLabel, pingBars = createPerfTile("PING", "— ms", 2)
 
 	ctx.Tooltip:Attach(fpsCol, "Frames per second (live rolling history)")
 	ctx.Tooltip:Attach(pingCol, "Network latency in milliseconds (live rolling history)")
@@ -935,7 +956,6 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		_connections = {} :: { RBXScriptConnection },
 	}, Overview)
 
-	-- Dynamic tooltip for Experience card so SetMapName() always shows full name
 	ctx.Maid:GiveTask(expCard.MouseEnter:Connect(function()
 		ctx.Tooltip:Show(expCard, string.format("%s (PlaceId: %d)", self._mapName, game.PlaceId))
 	end))
@@ -1025,7 +1045,7 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		refreshSparklines(palette)
 	end))
 
-	-- Live sampling loop (FPS, Ping, Session Time, Players, Character status)
+	-- Live sampling loop
 	local frameCount = 0
 	local lastSample = os.clock()
 
@@ -1064,7 +1084,6 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 		sessionTimeLabel.Text = formatSessionTime(now - self._startTime)
 		playersCountLabel.Text = string.format("%d / %d", #Players:GetPlayers(), Players.MaxPlayers)
 
-		-- Overall health dot on Live Performance card
 		if fps < 30 or pingMs > 160 then
 			perfDot.BackgroundColor3 = palette.Danger
 		elseif fps < 55 or pingMs > 80 then
@@ -1073,7 +1092,6 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 			perfDot.BackgroundColor3 = palette.Success
 		end
 
-		-- Live character status when no custom override is set
 		if not self._customStatus and localPlayer then
 			local char = localPlayer.Character
 			local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
@@ -1091,14 +1109,14 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 	table.insert(self._connections, renderConn)
 	ctx.Maid:GiveTask(renderConn)
 
-	-- Responsive Bento stacking for narrow/mobile viewports
+	-- Responsive Bento stacking for tablet/mobile viewports
 	local stackedOverview: boolean? = nil
 	local function updateOverviewLayout()
 		local w = container.AbsoluteSize.X
 		if w <= 0 then
 			return
 		end
-		local shouldStack = w < 480
+		local shouldStack = w < 490
 		if stackedOverview == shouldStack then
 			return
 		end
@@ -1109,34 +1127,34 @@ function Overview.new(parent: Instance, options: OverviewOptions?, ctx: any, lay
 				heroWatermark.Visible = false
 			end
 			heroContent.Size = UDim2.new(1, 0, 1, 0)
-			heroPlayerName.TextSize = 21
+			heroPlayerName.TextSize = 20
 
 			row2.AutomaticSize = Enum.AutomaticSize.Y
 			row2.Size = UDim2.new(1, 0, 0, 0)
 			row2Layout.FillDirection = Enum.FillDirection.Vertical
-			profileCard.Size = UDim2.new(1, 0, 0, 174)
+			profileCard.Size = UDim2.new(1, 0, 0, 168)
 			expCard.Size = UDim2.new(1, 0, 0, 174)
 
 			row3.AutomaticSize = Enum.AutomaticSize.Y
 			row3.Size = UDim2.new(1, 0, 0, 0)
 			row3Layout.FillDirection = Enum.FillDirection.Vertical
-			sessionCard.Size = UDim2.new(1, 0, 0, 118)
-			perfCard.Size = UDim2.new(1, 0, 0, 126)
+			sessionCard.Size = UDim2.new(1, 0, 0, 126)
+			perfCard.Size = UDim2.new(1, 0, 0, 134)
 		else
 			if heroWatermark then
 				heroWatermark.Visible = true
 			end
-			heroContent.Size = UDim2.new(1, -130, 1, 0)
-			heroPlayerName.TextSize = 26
+			heroContent.Size = UDim2.new(1, -124, 1, 0)
+			heroPlayerName.TextSize = 24
 
 			row2.AutomaticSize = Enum.AutomaticSize.None
-			row2.Size = UDim2.new(1, 0, 0, 180)
+			row2.Size = UDim2.new(1, 0, 0, 176)
 			row2Layout.FillDirection = Enum.FillDirection.Horizontal
 			profileCard.Size = UDim2.new(0.5, halfOffset, 1, 0)
 			expCard.Size = UDim2.new(0.5, halfOffset, 1, 0)
 
 			row3.AutomaticSize = Enum.AutomaticSize.None
-			row3.Size = UDim2.new(1, 0, 0, 126)
+			row3.Size = UDim2.new(1, 0, 0, 134)
 			row3Layout.FillDirection = Enum.FillDirection.Horizontal
 			sessionCard.Size = UDim2.new(0.5, halfOffset, 1, 0)
 			perfCard.Size = UDim2.new(0.5, halfOffset, 1, 0)

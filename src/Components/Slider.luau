@@ -1,7 +1,8 @@
 --!strict
 --[[
 	luxyX - Components/Slider.luau
-	Card slider with editable value pill, optional (?) tooltip, and mouse/touch dragging.
+	v3.0 Unified #111111 recessed slider row with editable mono value chip,
+	optional (?) tooltip, touch-friendly track, and smooth drag feedback.
 ]]
 
 local UserInputService = game:GetService("UserInputService")
@@ -27,6 +28,7 @@ local Slider = {}
 Slider.__index = Slider
 
 function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOrder: number)
+	local M = Theme.Metrics
 	local opts = options or {}
 	local minVal = opts.Min or 0
 	local maxVal = opts.Max or 100
@@ -39,37 +41,37 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 
 	local card = Utility.Create("Frame", {
 		Name = "Slider_" .. (opts.Title or "Slider"),
-		Size = UDim2.new(1, 0, 0, 60),
+		Size = UDim2.new(1, 0, 0, 64),
 		LayoutOrder = layoutOrder,
 		ThemeBind = {
 			BackgroundColor3 = "InsetBackground",
 		},
 		Parent = parent,
 	})
-	Utility.Corner(card, 9)
-	local cardStroke = Utility.Stroke(card, "InsetBorder", 1, 0.45)
-	Utility.Padding(card, 10, 12, 10, 12)
+	Utility.Corner(card, M.RadiusControl)
+	local cardStroke = Utility.Stroke(card, "InsetBorder", 1)
+	Utility.Padding(card, 10, M.SpaceMD, 10, M.SpaceMD)
 
 	ctx.Maid:GiveTask(card.MouseEnter:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetHover }, Utility.TweenFast)
-		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover, Transparency = 0 }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.CardBorderHover }, Utility.TweenFast)
 	end))
 	ctx.Maid:GiveTask(card.MouseLeave:Connect(function()
 		Utility.Tween(card, { BackgroundColor3 = Theme.Current.InsetBackground }, Utility.TweenFast)
-		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder, Transparency = 0.45 }, Utility.TweenFast)
+		Utility.Tween(cardStroke, { Color = Theme.Current.InsetBorder }, Utility.TweenFast)
 	end))
 
 	-- Top Header Row
 	local headerRow = Utility.Create("Frame", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		Parent = card,
 	})
 
 	local leftGroup = Utility.Create("Frame", {
 		Name = "Left",
-		Size = UDim2.new(1, -80, 1, 0),
+		Size = UDim2.new(1, -74, 1, 0),
 		BackgroundTransparency = 1,
 		Parent = headerRow,
 	})
@@ -87,8 +89,9 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Text = opts.Title or "Slider",
-		TextSize = 12,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
 		FontFace = Theme.Fonts.Medium,
 		LayoutOrder = 1,
 		ThemeBind = {
@@ -101,12 +104,12 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 		ctx.Tooltip:AttachHelpBadge(leftGroup, opts.Tooltip, 2)
 	end
 
-	-- Right editable value pill
+	-- Right editable value chip
 	local valueBox = Utility.Create("TextBox", {
 		Name = "ValueBox",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(64, 20),
+		Size = UDim2.fromOffset(60, 22),
 		Text = tostring(startVal) .. suffix,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Center,
@@ -118,15 +121,15 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 		},
 		Parent = headerRow,
 	})
-	Utility.Corner(valueBox, 5)
+	Utility.Corner(valueBox, M.RadiusSmall)
 	local valStroke = Utility.Stroke(valueBox, "InputBorder", 1)
 
-	-- Track hit target
+	-- Touch-friendly track hit target
 	local trackHit = Utility.Create("TextButton", {
 		Name = "TrackHit",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(1, 0, 0, 18),
+		Position = UDim2.new(0, 0, 1, 2),
+		Size = UDim2.new(1, 0, 0, 22),
 		BackgroundTransparency = 1,
 		Text = "",
 		Parent = card,
@@ -136,7 +139,7 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 		Name = "Track",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.fromScale(0, 0.5),
-		Size = UDim2.new(1, 0, 0, 5),
+		Size = UDim2.new(1, 0, 0, 4),
 		ThemeBind = {
 			BackgroundColor3 = "ToggleOff",
 		},
@@ -175,6 +178,7 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 		Min = minVal,
 		Max = maxVal,
 		Changed = Signal.new(),
+		_card = card,
 		_rounding = rounding,
 		_suffix = suffix,
 		_valueBox = valueBox,
@@ -203,7 +207,7 @@ function Slider.new(parent: Instance, options: SliderOptions, ctx: any, layoutOr
 			or input.UserInputType == Enum.UserInputType.Touch
 		then
 			dragging = true
-			Utility.Tween(knob, { Size = UDim2.fromOffset(17, 17) }, Utility.TweenSpring)
+			Utility.Tween(knob, { Size = UDim2.fromOffset(16, 16) }, Utility.TweenSpring)
 			updateFromX(input.Position.X)
 		end
 	end))
