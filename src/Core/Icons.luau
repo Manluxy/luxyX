@@ -379,6 +379,12 @@ local proceduralDrawers: { [string]: (parent: Frame, color: Color3, tintList: { 
 			addLine(parent, 0.36, 0.5, 0.64, 1.3, 90, color, tintList)
 		end,
 
+		["menu"] = function(parent, color, tintList)
+			addLine(parent, 0.5, 0.28, 0.72, 1.5, 0, color, tintList)
+			addLine(parent, 0.5, 0.50, 0.72, 1.5, 0, color, tintList)
+			addLine(parent, 0.5, 0.72, 0.72, 1.5, 0, color, tintList)
+		end,
+
 		["maximize"] = function(parent, color, tintList)
 			addBox(parent, 0.5, 0.5, 0.62, 0.62, 2, 1.4, color, tintList)
 		end,

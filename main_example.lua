@@ -4,9 +4,9 @@ local luxyX = loadstring(game:HttpGet(LIBRARY_URL))()
 
 local Window = luxyX:CreateWindow({
 	Title = "luxyX",
-	Badge = "test",
 	Subtitle = "v2.0 Noir",
 	Size = UDim2.fromOffset(920, 620),
+	Resizable = false,
 	Icon = "rbxassetid://90648037817552",
 	Theme = "Noir",
 	ToggleKey = Enum.KeyCode.RightControl,

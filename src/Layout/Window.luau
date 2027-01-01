@@ -40,6 +40,7 @@ export type WindowOptions = {
 	CloseBehavior: ("Hide" | "Destroy")?,
 	DestroyExisting: boolean?,
 	Watermark: boolean?,
+	Resizable: boolean?,
 	Folder: string?,
 	Parent: Instance?,
 	OnClose: (() -> ())?,
@@ -146,6 +147,7 @@ function Window.new(options: WindowOptions, library: any)
 	local maxSize = opts.MaxSize or Vector2.new(1460, 960)
 	local sidebarExpandedWidth = opts.SidebarWidth or 216
 	local showSearch = if opts.ShowSearch == nil then true else opts.ShowSearch
+	local resizable = opts.Resizable == true
 	local titleText = opts.Title or "luxyX"
 
 	local function getViewportSize(): Vector2
@@ -251,6 +253,18 @@ function Window.new(options: WindowOptions, library: any)
 			phase = i * 0.85,
 		})
 	end
+
+	-- Mobile Slide-Over Drawer Backdrop Scrim (only visible when mobile drawer is open)
+	local drawerBackdrop = Utility.Create("TextButton", {
+		Name = "DrawerBackdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+		BackgroundTransparency = 1,
+		Text = "",
+		Visible = false,
+		ZIndex = 28,
+		Parent = mainFrame,
+	})
 
 	-- ========================================================================
 	-- LEFT SIDEBAR RAIL (#0E0E0E, rounded left corners + flush straight right edge)
@@ -715,7 +729,7 @@ function Window.new(options: WindowOptions, library: any)
 		BackgroundTransparency = 1,
 		Parent = workspaceArea,
 	})
-	Utility.Padding(topBar, 0, 14, 0, 22)
+	local topBarPadding = Utility.Padding(topBar, 0, 14, 0, 22)
 
 	-- Left Breadcrumb + White Pill Badge
 	local breadcrumbGroup = Utility.Create("Frame", {
@@ -731,6 +745,31 @@ function Window.new(options: WindowOptions, library: any)
 		Padding = UDim.new(0, 8),
 		Parent = breadcrumbGroup,
 	})
+
+	-- Mobile Drawer Menu Button (shown automatically on mobile / narrow screens)
+	local mobileMenuBtn = Utility.Create("TextButton", {
+		Name = "MobileMenuBtn",
+		Size = UDim2.fromOffset(30, 30),
+		Text = "",
+		Visible = false,
+		LayoutOrder = 0,
+		ThemeBind = {
+			BackgroundColor3 = "Surface",
+		},
+		Parent = breadcrumbGroup,
+	})
+	Utility.Corner(mobileMenuBtn, 8)
+	Utility.Stroke(mobileMenuBtn, "SurfaceBorder", 1)
+	local mobileMenuIcon = Icons.Create("menu", 15, Theme.Current.TextPrimary, mobileMenuBtn)
+	mobileMenuIcon.Container.AnchorPoint = Vector2.new(0.5, 0.5)
+	mobileMenuIcon.Container.Position = UDim2.fromScale(0.5, 0.5)
+
+	maid:GiveTask(mobileMenuBtn.MouseEnter:Connect(function()
+		Utility.Tween(mobileMenuBtn, { BackgroundColor3 = Theme.Current.SurfaceHover }, Utility.TweenFast)
+	end))
+	maid:GiveTask(mobileMenuBtn.MouseLeave:Connect(function()
+		Utility.Tween(mobileMenuBtn, { BackgroundColor3 = Theme.Current.Surface }, Utility.TweenFast)
+	end))
 
 	local crumbBrand = Utility.Create("TextLabel", {
 		Name = "CrumbBrand",
@@ -810,7 +849,7 @@ function Window.new(options: WindowOptions, library: any)
 		Name = "TrafficLights",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -2, 0.5, 0),
-		Size = UDim2.fromOffset(64, 24),
+		Size = UDim2.fromOffset(76, 28),
 		BackgroundTransparency = 1,
 		Parent = topBar,
 	})
@@ -819,39 +858,48 @@ function Window.new(options: WindowOptions, library: any)
 		HorizontalAlignment = Enum.HorizontalAlignment.Right,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 8),
+		Padding = UDim.new(0, 2),
 		Parent = controlsGroup,
 	})
 
 	local function createTrafficDot(name: string, themeKey: string, order: number, tipText: string): TextButton
-		local dot = Utility.Create("TextButton", {
+		local hitBtn = Utility.Create("TextButton", {
 			Name = name,
-			Size = UDim2.fromOffset(12, 12),
+			Size = UDim2.fromOffset(22, 22),
+			BackgroundTransparency = 1,
 			Text = "",
 			LayoutOrder = order,
+			Parent = controlsGroup,
+		})
+		local dot = Utility.Create("Frame", {
+			Name = "Dot",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(12, 12),
 			ThemeBind = {
 				BackgroundColor3 = themeKey,
 			},
-			Parent = controlsGroup,
+			Parent = hitBtn,
 		})
 		Utility.Pill(dot)
 
-		maid:GiveTask(dot.MouseEnter:Connect(function()
+		maid:GiveTask(hitBtn.MouseEnter:Connect(function()
 			Utility.Tween(dot, { Size = UDim2.fromOffset(14, 14) }, Utility.TweenFast)
-			tooltipManager:Show(dot, tipText)
+			tooltipManager:Show(hitBtn, tipText)
 		end))
 
-		maid:GiveTask(dot.MouseLeave:Connect(function()
+		maid:GiveTask(hitBtn.MouseLeave:Connect(function()
 			Utility.Tween(dot, { Size = UDim2.fromOffset(12, 12) }, Utility.TweenFast)
-			tooltipManager:Hide(dot)
+			tooltipManager:Hide(hitBtn)
 		end))
 
-		return dot
+		return hitBtn
 	end
 
 	local closeBtn = createTrafficDot("Close", "TrafficRed", 1, "Close")
 	local minimizeBtn = createTrafficDot("Minimize", "TrafficYellow", 2, "Minimize")
 	local maximizeBtn = createTrafficDot("Maximize", "TrafficGreen", 3, "Maximize")
+	maximizeBtn.Visible = resizable
 
 	-- Hairline Divider below TopBar
 	Utility.Create("Frame", {
@@ -1073,7 +1121,7 @@ function Window.new(options: WindowOptions, library: any)
 		dockTimeValue.Text = formatDockTime(os.clock() - sessionStartTime)
 	end
 
-	-- Bottom-Right Resize Grip (//)
+	-- Bottom-Right Resize Grip (//) — hidden by default when window size is locked
 	local resizeBtn = Utility.Create("TextButton", {
 		Name = "ResizeHandle",
 		AnchorPoint = Vector2.new(1, 1),
@@ -1081,6 +1129,7 @@ function Window.new(options: WindowOptions, library: any)
 		Size = UDim2.fromOffset(18, 18),
 		BackgroundTransparency = 1,
 		Text = "",
+		Visible = resizable,
 		ZIndex = 20,
 		Parent = mainFrame,
 	})
@@ -1098,6 +1147,7 @@ function Window.new(options: WindowOptions, library: any)
 	maid:GiveTask(Theme.Changed:Connect(function(palette, themeName)
 		gripIcon:SetColor(palette.TextMuted, false)
 		collapseSidebarIcon:SetColor(palette.TextSecondary, false)
+		mobileMenuIcon:SetColor(palette.TextPrimary, false)
 		dockFpsIcon:SetColor(palette.TextMuted, false)
 		dockPingIcon:SetColor(palette.TextMuted, false)
 		dockClockIcon:SetColor(palette.TextMuted, false)
@@ -1132,6 +1182,12 @@ function Window.new(options: WindowOptions, library: any)
 		_sidebar = sidebar,
 		_sidebarExpandedWidth = sidebarExpandedWidth,
 		_sidebarCollapsed = false,
+		_mobileMode = false,
+		_mobileDrawerOpen = false,
+		_mobileMenuBtn = mobileMenuBtn,
+		_drawerBackdrop = drawerBackdrop,
+		_topBarPadding = topBarPadding,
+		_resizable = resizable,
 		_brandLayout = brandLayout,
 		_brandPadding = brandPadding,
 		_brandTextStack = brandTextStack,
@@ -1285,9 +1341,21 @@ function Window.new(options: WindowOptions, library: any)
 		end))
 	end
 
-	-- Sidebar collapse toggle
+	-- Sidebar collapse toggle (in mobile drawer mode, closes the drawer cleanly)
 	maid:GiveTask(collapseSidebarBtn.MouseButton1Click:Connect(function()
-		self:SetSidebarCollapsed(not self._sidebarCollapsed)
+		if self._mobileMode then
+			self:SetMobileDrawerOpen(false)
+		else
+			self:SetSidebarCollapsed(not self._sidebarCollapsed)
+		end
+	end))
+
+	maid:GiveTask(mobileMenuBtn.MouseButton1Click:Connect(function()
+		self:SetMobileDrawerOpen(not self._mobileDrawerOpen)
+	end))
+
+	maid:GiveTask(drawerBackdrop.MouseButton1Click:Connect(function()
+		self:SetMobileDrawerOpen(false)
 	end))
 
 	-- Dragging from both TopBar and Sidebar Header
@@ -1299,13 +1367,15 @@ function Window.new(options: WindowOptions, library: any)
 	Utility.MakeDraggable(topBar, mainFrame, maid, onDragStart)
 	Utility.MakeDraggable(sidebarHeader, mainFrame, maid, onDragStart)
 
-	-- Resizing (adapts minimum size for compact screens)
-	local effectiveMinSize = Vector2.new(math.min(minSize.X, 340), math.min(minSize.Y, 280))
-	Utility.MakeResizable(resizeBtn, mainFrame, effectiveMinSize, maxSize, maid, function(newSize)
-		self._savedSize = UDim2.fromOffset(newSize.X, newSize.Y)
-		self._desiredSize = self._savedSize
-		self._maximized = false
-	end)
+	-- Resizing (only active when Resizable = true; locked by default)
+	if resizable then
+		local effectiveMinSize = Vector2.new(math.min(minSize.X, 340), math.min(minSize.Y, 280))
+		Utility.MakeResizable(resizeBtn, mainFrame, effectiveMinSize, maxSize, maid, function(newSize)
+			self._savedSize = UDim2.fromOffset(newSize.X, newSize.Y)
+			self._desiredSize = self._savedSize
+			self._maximized = false
+		end)
+	end
 
 	-- Live responsive viewport listener (handles mobile portrait/landscape rotation & small windows)
 	local function applyResponsiveViewport()
@@ -1315,7 +1385,7 @@ function Window.new(options: WindowOptions, library: any)
 		local vp = getViewportSize()
 		local compactViewport = vp.X < 700 or vp.Y < 480
 
-		if self._maximized then
+		if self._maximized and self._resizable then
 			mainFrame.Size = UDim2.fromOffset(
 				math.round(vp.X * (if compactViewport then 0.96 else 0.92)),
 				math.round(vp.Y * (if compactViewport then 0.92 else 0.9))
@@ -1338,12 +1408,46 @@ function Window.new(options: WindowOptions, library: any)
 			restoreDock.Position = UDim2.new(0.5, 0, 0, getDockTopY())
 		end
 
-		-- Hide resize corner on touch-only compact phones to avoid accidental drags
-		resizeBtn.Visible = not (isTouchOnly and compactViewport)
+		-- Keep resize grip strictly locked unless Resizable = true and not compact touch
+		resizeBtn.Visible = self._resizable and not (isTouchOnly and compactViewport)
 
-		-- Auto-collapse sidebar on narrow screens so content has full room
-		if mainFrame.Size.X.Offset < 620 and not self._sidebarCollapsed then
-			self:SetSidebarCollapsed(true)
+		-- Switch seamlessly between Mobile Slide-Over Drawer and Desktop Docked Sidebar
+		local shouldMobile = isTouchOnly or mainFrame.Size.X.Offset < 640
+		if shouldMobile ~= self._mobileMode then
+			self._mobileMode = shouldMobile
+			self._mobileMenuBtn.Visible = shouldMobile
+			if shouldMobile then
+				self._topBarPadding.PaddingLeft = UDim.new(0, 12)
+				if self._sidebarCollapsed then
+					self:SetSidebarCollapsed(false)
+				end
+				self._sidebar.ZIndex = 30
+				local drawerW = math.min(self._sidebarExpandedWidth, math.round(mainFrame.Size.X.Offset * 0.78))
+				self._sidebar.Size = UDim2.new(0, drawerW, 1, 0)
+				self._sidebar.Position = UDim2.fromOffset(-drawerW - 8, 0)
+				self._sidebar.Visible = false
+				self._drawerBackdrop.Visible = false
+				self._mobileDrawerOpen = false
+				self._workspaceArea.Position = UDim2.fromOffset(0, 0)
+				self._workspaceArea.Size = UDim2.fromScale(1, 1)
+			else
+				self._topBarPadding.PaddingLeft = UDim.new(0, 22)
+				self._drawerBackdrop.Visible = false
+				self._mobileDrawerOpen = false
+				self._sidebar.ZIndex = 1
+				self._sidebar.Visible = true
+				self._sidebar.Position = UDim2.fromOffset(0, 0)
+				local targetW = if self._sidebarCollapsed then SIDEBAR_COLLAPSED_WIDTH else self._sidebarExpandedWidth
+				self._sidebar.Size = UDim2.new(0, targetW, 1, 0)
+				self._workspaceArea.Position = UDim2.fromOffset(targetW, 0)
+				self._workspaceArea.Size = UDim2.new(1, -targetW, 1, 0)
+			end
+		elseif shouldMobile then
+			local drawerW = math.min(self._sidebarExpandedWidth, math.round(mainFrame.Size.X.Offset * 0.78))
+			self._sidebar.Size = UDim2.new(0, drawerW, 1, 0)
+			if not self._mobileDrawerOpen then
+				self._sidebar.Position = UDim2.fromOffset(-drawerW - 8, 0)
+			end
 		end
 	end
 
@@ -1589,6 +1693,38 @@ function Window:SelectTab(tabOrTitle: any)
 	self._activeTab = target
 	self._crumbPage.Text = target.Title
 	self.TabChanged:Fire(target)
+	if self._mobileMode and self._mobileDrawerOpen then
+		self:SetMobileDrawerOpen(false)
+	end
+end
+
+function Window:SetMobileDrawerOpen(open: boolean)
+	if not self._mobileMode then
+		return
+	end
+	if self._mobileDrawerOpen == open then
+		return
+	end
+	self._mobileDrawerOpen = open
+
+	local drawerW = self._sidebar.Size.X.Offset
+	if open then
+		self._drawerBackdrop.BackgroundTransparency = 1
+		self._drawerBackdrop.Visible = true
+		self._sidebar.Position = UDim2.fromOffset(-drawerW - 8, 0)
+		self._sidebar.Visible = true
+		Utility.Tween(self._drawerBackdrop, { BackgroundTransparency = 0.52 }, Utility.TweenFast)
+		Utility.Tween(self._sidebar, { Position = UDim2.fromOffset(0, 0) }, Utility.TweenSmooth)
+	else
+		Utility.Tween(self._drawerBackdrop, { BackgroundTransparency = 1 }, Utility.TweenFast)
+		Utility.Tween(self._sidebar, { Position = UDim2.fromOffset(-drawerW - 8, 0) }, Utility.TweenFast)
+		task.delay(0.16, function()
+			if not self._mobileDrawerOpen and self._mobileMode and not self._destroyed then
+				self._drawerBackdrop.Visible = false
+				self._sidebar.Visible = false
+			end
+		end)
+	end
 end
 
 function Window:SetSidebarCollapsed(collapsed: boolean)
@@ -1714,6 +1850,9 @@ function Window:SetMinimized(minimized: boolean)
 end
 
 function Window:SetMaximized(maximized: boolean)
+	if not self._resizable then
+		return
+	end
 	if self._minimized then
 		self:SetMinimized(false)
 	end
