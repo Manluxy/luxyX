@@ -49,7 +49,7 @@ export type WindowOptions = {
 }
 
 local TOPBAR_HEIGHT = 48
-local FOOTER_HEIGHT = 52
+local FOOTER_HEIGHT = 48
 local SIDEBAR_COLLAPSED_WIDTH = 60
 local DEFAULT_LOGO_ASSET = "rbxassetid://126529369233577"
 
@@ -929,11 +929,11 @@ function Window.new(options: WindowOptions, library: any)
 		Parent = workspaceArea,
 	})
 
-	-- Tab Content Viewport (flush full-height below TopBar hairline)
+	-- Tab Content Viewport (flush below TopBar hairline, inset 2px above bottom border)
 	local contentHolder = Utility.Create("Frame", {
 		Name = "ContentHolder",
 		Position = UDim2.fromOffset(0, TOPBAR_HEIGHT + 1),
-		Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 1)),
+		Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 3)),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		Parent = workspaceArea,
@@ -1632,7 +1632,7 @@ function Window:AddTab(options: Tab.TabOptions)
 		self._navOrder += 1
 		local catLbl = Utility.Create("TextLabel", {
 			Name = "Category_" .. options.Category,
-			Size = UDim2.new(1, 0, 0, if isFirstCategory then 20 else 28),
+			Size = UDim2.new(1, 0, 0, if isFirstCategory then 18 else 22),
 			BackgroundTransparency = 1,
 			Text = string.upper(options.Category),
 			TextSize = 10,
@@ -1646,7 +1646,7 @@ function Window:AddTab(options: Tab.TabOptions)
 			},
 			Parent = self._navScroll,
 		})
-		Utility.Padding(catLbl, if isFirstCategory then 2 else 10, 8, 2, 10)
+		Utility.Padding(catLbl, if isFirstCategory then 2 else 6, 8, 1, 10)
 		table.insert(self._categoryLabels, catLbl)
 	end
 

@@ -37,10 +37,10 @@ function Tab.new(
 	local M = Theme.Metrics
 	local title = options.Title or ("Tab " .. tostring(order))
 
-	-- Sidebar Navigation Item (34px touch-friendly height, 8px radius)
+	-- Sidebar Navigation Item (compact 30px height so full tab lists fit cleanly without clipping)
 	local button = Utility.Create("TextButton", {
 		Name = "Tab_" .. title,
-		Size = UDim2.new(1, 0, 0, 34),
+		Size = UDim2.new(1, 0, 0, 30),
 		BackgroundTransparency = 1,
 		Text = "",
 		ClipsDescendants = true,
@@ -140,7 +140,7 @@ function Tab.new(
 		})
 	end
 
-	-- Main Workspace Page ScrollingFrame
+	-- Main Workspace Page ScrollingFrame (direct UIListLayout so UIPadding works 100% reliably)
 	local page = Utility.Create("ScrollingFrame", {
 		Name = "Page_" .. title,
 		Size = UDim2.fromScale(1, 1),
@@ -159,31 +159,14 @@ function Tab.new(
 	})
 	local pagePadding = Utility.Padding(page, M.SpaceLG, M.SpaceXL, M.SpaceXL, M.SpaceXL)
 
-	-- Optional inner measure container (supports MaxWidth centering while staying full-width by default)
-	local pageInner = Utility.Create("Frame", {
-		Name = "PageInner",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = page,
-	})
-	if options.MaxWidth and options.MaxWidth > 0 then
-		Utility.Create("UISizeConstraint", {
-			MaxSize = Vector2.new(options.MaxWidth, 99999),
-			Parent = pageInner,
-		})
-	end
-
 	local pageLayout = Utility.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Padding = UDim.new(0, 14),
-		Parent = pageInner,
+		Parent = page,
 	})
 
-	-- Sleek Compact Page Context Header (tighter hierarchy, avoids vertical bloat)
+	-- Sleek Compact Page Context Header
 	local pageHeader = Utility.Create("Frame", {
 		Name = "PageHeader",
 		Size = UDim2.new(1, 0, 0, 0),
@@ -191,7 +174,7 @@ function Tab.new(
 		BackgroundTransparency = 1,
 		Visible = not options.HideHeader,
 		LayoutOrder = 1,
-		Parent = pageInner,
+		Parent = page,
 	})
 
 	Utility.Create("UIListLayout", {
@@ -203,10 +186,10 @@ function Tab.new(
 
 	local pageTitle = Utility.Create("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 22),
+		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		Text = title,
-		TextSize = 18,
+		TextSize = 20,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		FontFace = Theme.Fonts.Bold,
 		LayoutOrder = 1,
@@ -234,18 +217,6 @@ function Tab.new(
 		Parent = pageHeader,
 	})
 
-	-- Subtle hairline accent separating header context from the Bento grid below
-	Utility.Create("Frame", {
-		Name = "HeaderRule",
-		Size = UDim2.new(1, 0, 0, 1),
-		LayoutOrder = 3,
-		ThemeBind = {
-			BackgroundColor3 = "Divider",
-		},
-		Parent = pageHeader,
-	})
-	Utility.Padding(pageHeader, 0, 0, 2, 0)
-
 	local self = setmetatable({
 		Title = title,
 		Description = options.Description or "",
@@ -261,7 +232,6 @@ function Tab.new(
 		_contentLayout = contentLayout,
 		_tabIcon = tabIcon,
 		_page = page,
-		_pageInner = pageInner,
 		_pageLayout = pageLayout,
 		_pagePadding = pagePadding,
 		_stackedMobile = false,
@@ -510,7 +480,7 @@ function Tab:NewSplitRow()
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = self._orderCounter,
-		Parent = self._pageInner,
+		Parent = self._page,
 	})
 
 	local rowLayout = Utility.Create("UIListLayout", {
@@ -575,7 +545,7 @@ function Tab:AddSection(options: Section.SectionOptions)
 	if side == "Full" then
 		self._activeSplitRow = nil
 		self._orderCounter += 1
-		local sec = Section.new(self._pageInner, options, self._ctx, self._orderCounter)
+		local sec = Section.new(self._page, options, self._ctx, self._orderCounter)
 		table.insert(self._sections, sec)
 		return sec
 	end
@@ -603,7 +573,7 @@ end
 function Tab:AddOverview(options: Overview.OverviewOptions?)
 	self._activeSplitRow = nil
 	self._orderCounter += 1
-	return Overview.new(self._pageInner, options, self._ctx, self._orderCounter)
+	return Overview.new(self._page, options, self._ctx, self._orderCounter)
 end
 
 return Tab

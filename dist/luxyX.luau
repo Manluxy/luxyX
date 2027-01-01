@@ -7640,10 +7640,10 @@ __modules["Layout/Tab"] = function()
 		local M = Theme.Metrics
 		local title = options.Title or ("Tab " .. tostring(order))
 
-		-- Sidebar Navigation Item (34px touch-friendly height, 8px radius)
+		-- Sidebar Navigation Item (compact 30px height so full tab lists fit cleanly without clipping)
 		local button = Utility.Create("TextButton", {
 			Name = "Tab_" .. title,
-			Size = UDim2.new(1, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, 30),
 			BackgroundTransparency = 1,
 			Text = "",
 			ClipsDescendants = true,
@@ -7743,7 +7743,7 @@ __modules["Layout/Tab"] = function()
 			})
 		end
 
-		-- Main Workspace Page ScrollingFrame
+		-- Main Workspace Page ScrollingFrame (direct UIListLayout so UIPadding works 100% reliably)
 		local page = Utility.Create("ScrollingFrame", {
 			Name = "Page_" .. title,
 			Size = UDim2.fromScale(1, 1),
@@ -7762,31 +7762,14 @@ __modules["Layout/Tab"] = function()
 		})
 		local pagePadding = Utility.Padding(page, M.SpaceLG, M.SpaceXL, M.SpaceXL, M.SpaceXL)
 
-		-- Optional inner measure container (supports MaxWidth centering while staying full-width by default)
-		local pageInner = Utility.Create("Frame", {
-			Name = "PageInner",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0),
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = page,
-		})
-		if options.MaxWidth and options.MaxWidth > 0 then
-			Utility.Create("UISizeConstraint", {
-				MaxSize = Vector2.new(options.MaxWidth, 99999),
-				Parent = pageInner,
-			})
-		end
-
 		local pageLayout = Utility.Create("UIListLayout", {
 			FillDirection = Enum.FillDirection.Vertical,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 14),
-			Parent = pageInner,
+			Parent = page,
 		})
 
-		-- Sleek Compact Page Context Header (tighter hierarchy, avoids vertical bloat)
+		-- Sleek Compact Page Context Header
 		local pageHeader = Utility.Create("Frame", {
 			Name = "PageHeader",
 			Size = UDim2.new(1, 0, 0, 0),
@@ -7794,7 +7777,7 @@ __modules["Layout/Tab"] = function()
 			BackgroundTransparency = 1,
 			Visible = not options.HideHeader,
 			LayoutOrder = 1,
-			Parent = pageInner,
+			Parent = page,
 		})
 
 		Utility.Create("UIListLayout", {
@@ -7806,10 +7789,10 @@ __modules["Layout/Tab"] = function()
 
 		local pageTitle = Utility.Create("TextLabel", {
 			Name = "Title",
-			Size = UDim2.new(1, 0, 0, 22),
+			Size = UDim2.new(1, 0, 0, 24),
 			BackgroundTransparency = 1,
 			Text = title,
-			TextSize = 18,
+			TextSize = 20,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			FontFace = Theme.Fonts.Bold,
 			LayoutOrder = 1,
@@ -7837,18 +7820,6 @@ __modules["Layout/Tab"] = function()
 			Parent = pageHeader,
 		})
 
-		-- Subtle hairline accent separating header context from the Bento grid below
-		Utility.Create("Frame", {
-			Name = "HeaderRule",
-			Size = UDim2.new(1, 0, 0, 1),
-			LayoutOrder = 3,
-			ThemeBind = {
-				BackgroundColor3 = "Divider",
-			},
-			Parent = pageHeader,
-		})
-		Utility.Padding(pageHeader, 0, 0, 2, 0)
-
 		local self = setmetatable({
 			Title = title,
 			Description = options.Description or "",
@@ -7864,7 +7835,6 @@ __modules["Layout/Tab"] = function()
 			_contentLayout = contentLayout,
 			_tabIcon = tabIcon,
 			_page = page,
-			_pageInner = pageInner,
 			_pageLayout = pageLayout,
 			_pagePadding = pagePadding,
 			_stackedMobile = false,
@@ -8113,7 +8083,7 @@ __modules["Layout/Tab"] = function()
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			LayoutOrder = self._orderCounter,
-			Parent = self._pageInner,
+			Parent = self._page,
 		})
 
 		local rowLayout = Utility.Create("UIListLayout", {
@@ -8178,7 +8148,7 @@ __modules["Layout/Tab"] = function()
 		if side == "Full" then
 			self._activeSplitRow = nil
 			self._orderCounter += 1
-			local sec = Section.new(self._pageInner, options, self._ctx, self._orderCounter)
+			local sec = Section.new(self._page, options, self._ctx, self._orderCounter)
 			table.insert(self._sections, sec)
 			return sec
 		end
@@ -8206,7 +8176,7 @@ __modules["Layout/Tab"] = function()
 	function Tab:AddOverview(options: Overview.OverviewOptions?)
 		self._activeSplitRow = nil
 		self._orderCounter += 1
-		return Overview.new(self._pageInner, options, self._ctx, self._orderCounter)
+		return Overview.new(self._page, options, self._ctx, self._orderCounter)
 	end
 
 	return Tab
@@ -8265,7 +8235,7 @@ __modules["Layout/Window"] = function()
 	}
 
 	local TOPBAR_HEIGHT = 48
-	local FOOTER_HEIGHT = 52
+	local FOOTER_HEIGHT = 48
 	local SIDEBAR_COLLAPSED_WIDTH = 60
 	local DEFAULT_LOGO_ASSET = "rbxassetid://126529369233577"
 
@@ -9145,11 +9115,11 @@ __modules["Layout/Window"] = function()
 			Parent = workspaceArea,
 		})
 
-		-- Tab Content Viewport (flush full-height below TopBar hairline)
+		-- Tab Content Viewport (flush below TopBar hairline, inset 2px above bottom border)
 		local contentHolder = Utility.Create("Frame", {
 			Name = "ContentHolder",
 			Position = UDim2.fromOffset(0, TOPBAR_HEIGHT + 1),
-			Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 1)),
+			Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 3)),
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
 			Parent = workspaceArea,
@@ -9848,7 +9818,7 @@ __modules["Layout/Window"] = function()
 			self._navOrder += 1
 			local catLbl = Utility.Create("TextLabel", {
 				Name = "Category_" .. options.Category,
-				Size = UDim2.new(1, 0, 0, if isFirstCategory then 20 else 28),
+				Size = UDim2.new(1, 0, 0, if isFirstCategory then 18 else 22),
 				BackgroundTransparency = 1,
 				Text = string.upper(options.Category),
 				TextSize = 10,
@@ -9862,7 +9832,7 @@ __modules["Layout/Window"] = function()
 				},
 				Parent = self._navScroll,
 			})
-			Utility.Padding(catLbl, if isFirstCategory then 2 else 10, 8, 2, 10)
+			Utility.Padding(catLbl, if isFirstCategory then 2 else 6, 8, 1, 10)
 			table.insert(self._categoryLabels, catLbl)
 		end
 
