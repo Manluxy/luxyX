@@ -19,6 +19,7 @@ local Signal = require(ROOT.Core.Signal)
 local Theme = require(ROOT.Core.Theme)
 local Utility = require(ROOT.Core.Utility)
 local Icons = require(ROOT.Core.Icons)
+local ConfigManager = require(ROOT.Core.ConfigManager)
 local KeySystem = require(ROOT.Overlays.KeySystem)
 local Window = require(ROOT.Layout.Window)
 
@@ -29,6 +30,7 @@ luxyX.Theme = Theme
 luxyX.Icons = Icons
 luxyX.Signal = Signal
 luxyX.Utility = Utility
+luxyX.ConfigManager = ConfigManager
 luxyX.KeySystem = KeySystem
 luxyX._windows = {} :: { any }
 
@@ -98,6 +100,38 @@ function luxyX:ImportConfig(jsonString: string, silent: boolean?): (boolean, str
 	end
 
 	return true, nil
+end
+
+function luxyX:SetConfigFolder(folder: string)
+	ConfigManager.SetFolder(folder)
+end
+
+function luxyX:SaveConfig(name: string, folder: string?): (boolean, string?)
+	return ConfigManager.Save(self, name, folder)
+end
+
+function luxyX:LoadConfig(name: string, silent: boolean?, folder: string?): (boolean, string?)
+	return ConfigManager.Load(self, name, silent, folder)
+end
+
+function luxyX:DeleteConfig(name: string, folder: string?): (boolean, string?)
+	return ConfigManager.Delete(name, folder)
+end
+
+function luxyX:ListConfigs(folder: string?): { string }
+	return ConfigManager.List(folder)
+end
+
+function luxyX:SetAutoLoadConfig(name: string?, folder: string?): (boolean, string?)
+	return ConfigManager.SetAutoLoad(name, folder)
+end
+
+function luxyX:GetAutoLoadConfig(folder: string?): string?
+	return ConfigManager.GetAutoLoad(folder)
+end
+
+function luxyX:LoadAutoConfig(silent: boolean?, folder: string?): (boolean, string?)
+	return ConfigManager.LoadAuto(self, silent, folder)
 end
 
 function luxyX:DestroyAll()

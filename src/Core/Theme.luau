@@ -125,6 +125,62 @@ Theme.Presets = {
 		Info = Color3.fromRGB(229, 229, 229), -- #E5E5E5
 	},
 
+	-- Modern Slate Dark: Deep charcoal #121316 canvas + #1A1C21 surfaces + refined indigo accent
+	Dark = {
+		WindowBackground = Color3.fromRGB(18, 19, 22), -- #121316
+		WindowBorder = Color3.fromRGB(43, 46, 54), -- #2B2E36
+		SidebarBackground = Color3.fromRGB(21, 23, 27), -- #15171B
+		TopBarBackground = Color3.fromRGB(18, 19, 22), -- #121316
+		TabBarBackground = Color3.fromRGB(21, 23, 27), -- #15171B
+		TabBarBorder = Color3.fromRGB(38, 41, 48), -- #262930
+		TabActiveBackground = Color3.fromRGB(30, 33, 40), -- #1E2128
+		TabActiveBorder = Color3.fromRGB(54, 58, 70), -- #363A46
+		TabHoverBackground = Color3.fromRGB(26, 28, 34), -- #1A1C22
+		Surface = Color3.fromRGB(26, 28, 33), -- #1A1C21
+		SurfaceHover = Color3.fromRGB(34, 37, 44), -- #22252C
+		SurfaceBorder = Color3.fromRGB(44, 47, 56), -- #2C2F38
+		Card = Color3.fromRGB(26, 28, 33), -- #1A1C21
+		CardHover = Color3.fromRGB(34, 37, 44), -- #22252C
+		CardBorder = Color3.fromRGB(48, 52, 62), -- #30343E
+		CardBorderHover = Color3.fromRGB(78, 84, 102), -- #4E5466
+		InsetBackground = Color3.fromRGB(20, 22, 26), -- #14161A
+		InsetHover = Color3.fromRGB(29, 32, 39), -- #1D2027
+		InsetBorder = Color3.fromRGB(40, 43, 52), -- #282B34
+		InputBackground = Color3.fromRGB(15, 16, 19), -- #0F1013
+		InputBorder = Color3.fromRGB(48, 52, 62), -- #30343E
+		InputFocusBorder = Color3.fromRGB(99, 102, 241), -- #6366F1 indigo focus ring
+		ButtonBackground = Color3.fromRGB(255, 255, 255), -- #FFFFFF crisp white button
+		ButtonHover = Color3.fromRGB(234, 236, 242), -- #EAECEF
+		ButtonActive = Color3.fromRGB(214, 217, 226), -- #D6D9E2
+		ButtonText = Color3.fromRGB(18, 19, 22), -- #121316
+		ButtonBorder = Color3.fromRGB(255, 255, 255),
+		BadgeBackground = Color3.fromRGB(243, 244, 246), -- #F3F4F6
+		BadgeText = Color3.fromRGB(18, 19, 22),
+		TextPrimary = Color3.fromRGB(243, 244, 246), -- #F3F4F6
+		TextSecondary = Color3.fromRGB(156, 163, 175), -- #9CA3AF
+		TextMuted = Color3.fromRGB(107, 114, 128), -- #6B7280
+		Accent = Color3.fromRGB(99, 102, 241), -- #6366F1 modern indigo
+		AccentHover = Color3.fromRGB(129, 140, 248), -- #818CF8
+		AccentText = Color3.fromRGB(255, 255, 255),
+		ToggleOff = Color3.fromRGB(46, 50, 60), -- #2E323C
+		ToggleKnobOn = Color3.fromRGB(255, 255, 255),
+		ToggleKnobOff = Color3.fromRGB(156, 163, 175),
+		ToggleKnob = Color3.fromRGB(248, 250, 252),
+		TrafficRed = Color3.fromRGB(239, 83, 80),
+		TrafficYellow = Color3.fromRGB(245, 184, 65),
+		TrafficGreen = Color3.fromRGB(52, 211, 105),
+		ChevronBackground = Color3.fromRGB(20, 22, 26),
+		ChevronBorder = Color3.fromRGB(44, 47, 56),
+		TooltipBackground = Color3.fromRGB(26, 28, 33),
+		TooltipBorder = Color3.fromRGB(56, 60, 72),
+		ScrollBar = Color3.fromRGB(64, 69, 82),
+		Divider = Color3.fromRGB(38, 41, 49),
+		Success = Color3.fromRGB(52, 211, 153), -- #34D399
+		Warning = Color3.fromRGB(251, 191, 36), -- #FBBF24
+		Danger = Color3.fromRGB(248, 113, 113), -- #F87171
+		Info = Color3.fromRGB(96, 165, 250), -- #60A5FA
+	},
+
 	-- Emerald Monochrome: #0A0A0A + #171717 + crisp white buttons + emerald accent
 	CarbonEmerald = {
 		WindowBackground = Color3.fromRGB(10, 10, 10),

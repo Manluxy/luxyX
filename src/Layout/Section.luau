@@ -10,6 +10,7 @@ local ROOT = script.Parent.Parent
 local Utility = require(ROOT.Core.Utility)
 local Theme = require(ROOT.Core.Theme)
 local Icons = require(ROOT.Core.Icons)
+local ConfigManager = require(ROOT.Core.ConfigManager)
 
 local StatGrid = require(ROOT.Components.StatGrid)
 local Overview = require(ROOT.Components.Overview)
@@ -492,6 +493,219 @@ end
 
 function Section:AddDivider()
 	return Misc.Divider(self._itemsContainer, self._ctx, self:_nextOrder())
+end
+
+export type ConfigManagerWidgetOptions = {
+	Folder: string?,
+	AutoLoad: boolean?,
+	Notify: boolean?,
+}
+
+function Section:AddConfigManager(options: ConfigManagerWidgetOptions?)
+	local opts = options or {}
+	local ctx = self._ctx
+	local library = ctx.Library
+	local win = ctx.Window
+	local folder = opts.Folder or (if win then win.Folder else nil)
+	local showNotify = opts.Notify ~= false
+
+	local function notify(title: string, content: string, kind: ("Info" | "Success" | "Warning" | "Danger")?)
+		if showNotify and win and type(win.Notify) == "function" then
+			win:Notify({
+				Title = title,
+				Content = content,
+				Type = kind or "Info",
+				Duration = 3,
+			})
+		end
+	end
+
+	local autoLoadCard = self:AddInfoCard({
+		Title = "Auto-Load Profile",
+		Content = "None",
+	})
+
+	local nameInput = self:AddInput({
+		Title = "Profile Name",
+		Placeholder = "e.g. AFK Farm, Raid...",
+	})
+
+	local initialList = ConfigManager.List(folder)
+	local profileDropdown: any = nil
+	local autoLoadBtn: any = nil
+
+	local function resolveTargetName(): string
+		local typed = ConfigManager.SanitizeName(nameInput:GetValue())
+		if typed ~= "" then
+			return typed
+		end
+		local selected = if profileDropdown then profileDropdown:GetValue() else nil
+		if type(selected) == "string" then
+			return ConfigManager.SanitizeName(selected)
+		end
+		return ""
+	end
+
+	local function refreshAutoLoadCard()
+		local currentAuto = ConfigManager.GetAutoLoad(folder)
+		if currentAuto and currentAuto ~= "" then
+			autoLoadCard:SetContent("Active: " .. currentAuto)
+			autoLoadCard:SetAccentColor(Theme.Current.Success)
+		else
+			autoLoadCard:SetContent("None — select a profile and click Set Auto-Load.")
+			autoLoadCard:SetAccentColor(nil)
+		end
+		if autoLoadBtn then
+			local target = resolveTargetName()
+			if currentAuto and currentAuto ~= "" and target == currentAuto then
+				autoLoadBtn:SetText("Clear Auto-Load")
+			else
+				autoLoadBtn:SetText("Set As Auto-Load")
+			end
+		end
+	end
+
+	profileDropdown = self:AddDropdown({
+		Title = "Saved Profiles",
+		Values = initialList,
+		Placeholder = if #initialList > 0 then "Choose profile..." else "No saved profiles",
+		Searchable = true,
+		Callback = function(selectedName)
+			if type(selectedName) == "string" and selectedName ~= "" then
+				nameInput:SetValue(selectedName, true)
+			end
+			refreshAutoLoadCard()
+		end,
+	})
+
+	local function refreshList(selectName: string?)
+		local list = ConfigManager.List(folder)
+		profileDropdown:SetValues(list)
+		if selectName and selectName ~= "" then
+			profileDropdown:SetValue(selectName, true)
+		end
+		refreshAutoLoadCard()
+	end
+
+	self:AddButton({
+		Title = "Save Profile",
+		Icon = "save",
+		Variant = "Primary",
+		Callback = function()
+			local target = resolveTargetName()
+			local ok, res = ConfigManager.Save(library, target, folder)
+			if ok and res then
+				nameInput:SetValue(res, true)
+				refreshList(res)
+				notify("Profile Saved", string.format('Saved "%s" successfully.', res), "Success")
+			else
+				notify("Save Failed", tostring(res or "Invalid profile name."), "Warning")
+			end
+		end,
+	})
+
+	self:AddButton({
+		Title = "Load Selected",
+		Variant = "Secondary",
+		Callback = function()
+			local target = resolveTargetName()
+			local ok, res = ConfigManager.Load(library, target, false, folder)
+			if ok and res then
+				notify("Profile Loaded", string.format('Loaded "%s".', res), "Success")
+			else
+				notify("Load Failed", tostring(res or "Profile not found."), "Warning")
+			end
+		end,
+	})
+
+	autoLoadBtn = self:AddButton({
+		Title = "Set As Auto-Load",
+		Variant = "Secondary",
+		Callback = function()
+			local currentAuto = ConfigManager.GetAutoLoad(folder)
+			local target = resolveTargetName()
+			if currentAuto and currentAuto ~= "" and (target == "" or target == currentAuto) then
+				ConfigManager.SetAutoLoad(nil, folder)
+				refreshAutoLoadCard()
+				notify("Auto-Load Cleared", "Disabled startup auto-load profile.", "Info")
+				return
+			end
+			if target == "" then
+				notify("No Profile Selected", "Select or enter a saved profile first.", "Warning")
+				return
+			end
+			ConfigManager.SetAutoLoad(target, folder)
+			refreshAutoLoadCard()
+			notify("Auto-Load Enabled", string.format('"%s" will load automatically on startup.', target), "Success")
+		end,
+	})
+
+	self:AddButton({
+		Title = "Delete Selected",
+		Variant = "Danger",
+		Callback = function()
+			local target = resolveTargetName()
+			if target == "" then
+				notify("No Profile Selected", "Select a profile to delete first.", "Warning")
+				return
+			end
+			local ok, res = ConfigManager.Delete(target, folder)
+			if ok and res then
+				nameInput:Clear()
+				profileDropdown:SetValue(nil, true)
+				refreshList(nil)
+				notify("Profile Deleted", string.format('Deleted "%s".', res), "Info")
+			else
+				notify("Delete Failed", tostring(res or "Unable to delete profile."), "Danger")
+			end
+		end,
+	})
+
+	refreshAutoLoadCard()
+
+	-- Auto-load startup profile on next frame after all script flags are registered
+	if opts.AutoLoad ~= false then
+		task.defer(function()
+			local autoName = ConfigManager.GetAutoLoad(folder)
+			if autoName and autoName ~= "" then
+				local ok, loadedName = ConfigManager.Load(library, autoName, false, folder)
+				if ok and loadedName then
+					nameInput:SetValue(loadedName, true)
+					refreshList(loadedName)
+					notify("Auto-Loaded Config", string.format('Restored profile "%s".', loadedName), "Success")
+				end
+			end
+		end)
+	end
+
+	return {
+		Refresh = refreshList,
+		Save = function(_self, name: string)
+			local ok, res = ConfigManager.Save(library, name, folder)
+			if ok and res then
+				refreshList(res)
+			end
+			return ok, res
+		end,
+		Load = function(_self, name: string, silent: boolean?)
+			return ConfigManager.Load(library, name, silent, folder)
+		end,
+		Delete = function(_self, name: string)
+			local ok, res = ConfigManager.Delete(name, folder)
+			if ok then
+				refreshList(nil)
+			end
+			return ok, res
+		end,
+		SetAutoLoad = function(_self, name: string?)
+			local ok, res = ConfigManager.SetAutoLoad(name, folder)
+			refreshAutoLoadCard()
+			return ok, res
+		end,
+		GetAutoLoad = function(_self): string?
+			return ConfigManager.GetAutoLoad(folder)
+		end,
+	}
 end
 
 return Section

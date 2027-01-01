@@ -448,56 +448,15 @@ AppearanceSection:AddKeybind({
 })
 
 local ConfigSection = SettingsTab:AddSection({
-	Title = "Configuration",
-	Description = "JSON flag serialization",
+	Title = "Config Manager",
+	Description = "Save, load, and auto-load multi-profile configs",
 	Icon = "save",
 	Side = "Right",
 })
 
-local savedJson = ""
-
-local ConfigPreview = ConfigSection:AddInfoCard({
-	Title = "Config Snapshot",
-	Content = "Click Export Config to serialize all Flags to JSON.",
-})
-
-ConfigSection:AddButton({
-	Title = "Export Config (JSON)",
-	Icon = "save",
-	Variant = "Primary",
-	Callback = function()
-		savedJson = luxyX:ExportConfig()
-		ConfigPreview:SetContent(savedJson)
-		Window:Notify({
-			Title = "Config Exported",
-			Content = "Serialized all registered flags to JSON.",
-			Type = "Success",
-			Duration = 3,
-		})
-	end,
-})
-
-ConfigSection:AddButton({
-	Title = "Restore Last Snapshot",
-	Variant = "Secondary",
-	Callback = function()
-		if savedJson == "" then
-			Window:Notify({
-				Title = "No Snapshot",
-				Content = "Export a config snapshot first.",
-				Type = "Warning",
-				Duration = 3,
-			})
-			return
-		end
-		local ok, err = luxyX:ImportConfig(savedJson)
-		Window:Notify({
-			Title = if ok then "Config Restored" else "Import Failed",
-			Content = if ok then "All flags restored from JSON." else tostring(err),
-			Type = if ok then "Success" else "Danger",
-			Duration = 3,
-		})
-	end,
+ConfigSection:AddConfigManager({
+	AutoLoad = true,
+	Notify = true,
 })
 
 -- Secondary tabs

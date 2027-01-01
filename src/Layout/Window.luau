@@ -17,6 +17,7 @@ local Signal = require(ROOT.Core.Signal)
 local Utility = require(ROOT.Core.Utility)
 local Theme = require(ROOT.Core.Theme)
 local Icons = require(ROOT.Core.Icons)
+local ConfigManager = require(ROOT.Core.ConfigManager)
 local Tooltip = require(ROOT.Overlays.Tooltip)
 local Notification = require(ROOT.Overlays.Notification)
 local KeySystem = require(ROOT.Overlays.KeySystem)
@@ -115,6 +116,9 @@ function Window.new(options: WindowOptions, library: any)
 
 	if opts.Theme then
 		Theme.Set(opts.Theme)
+	end
+	if opts.Folder and opts.Folder ~= "" then
+		ConfigManager.SetFolder(opts.Folder)
 	end
 
 	local maid = Signal.newMaid()
@@ -1177,6 +1181,7 @@ function Window.new(options: WindowOptions, library: any)
 	local self = setmetatable({
 		ScreenGui = screenGui,
 		MainFrame = mainFrame,
+		Folder = opts.Folder,
 		ToggleKey = if opts.ToggleKey ~= nil then opts.ToggleKey else Enum.KeyCode.RightControl,
 		CloseBehavior = opts.CloseBehavior or "Hide",
 		OnClose = opts.OnClose,
@@ -1247,6 +1252,7 @@ function Window.new(options: WindowOptions, library: any)
 
 	self._ctx = {
 		Window = self,
+		Library = library,
 		ScreenGui = screenGui,
 		Tooltip = tooltipManager,
 		Notifications = notificationManager,
